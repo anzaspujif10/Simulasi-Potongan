@@ -1,3 +1,4 @@
+
 name: Build APK
 
 on:
@@ -8,6 +9,7 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -19,16 +21,34 @@ jobs:
           java-version: '17'
 
       - name: Extract Android project
-        run: unzip -o Simulasi_Potongan_Android_Project_fix.zip -d .
+        shell: bash
+        run: |
+          ZIP_FILE=$(find . -maxdepth 2 -type f -iname "*.zip" | head -n 1)
+          if [ -z "$ZIP_FILE" ]; then
+            echo "ERROR: File ZIP tidak ditemukan"
+            find . -maxdepth 3 -type f
+            exit 1
+          fi
+          echo "ZIP ditemukan: $ZIP_FILE"
+          mkdir -p android-src
+          unzip -o "$ZIP_FILE" -d android-src
+          GRADLEW=$(find android-src -type f -name gradlew | head -n 1)
+          if [ -z "$GRADLEW" ]; then
+            echo "ERROR: gradlew tidak ditemukan"
+            find android-src -maxdepth 4 -type f
+            exit 1
+          fi
+          PROJECT_DIR=$(dirname "$GRADLEW")
+          echo "PROJECT_DIR=$PROJECT_DIR" >> "$GITHUB_ENV"
+          chmod +x "$GRADLEW"
 
       - name: Build debug APK
-        working-directory: SimulasiPotonganAndroid
-        run: gradle assembleDebug
+        run: ./gradlew assembleDebug
+        working-directory: ${{ env.PROJECT_DIR }}
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
           name: Simulasi-Potongan-APK
-          path: SimulasiPotonganAndroid/app/build/outputs/apk/debug/app-debug.apk
+          path: ${{ env.PROJECT_DIR }}/app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
-          
