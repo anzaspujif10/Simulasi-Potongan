@@ -19,7 +19,7 @@ jobs:
           java-version: '17'
 
       - name: Extract Android project
-        run: unzip -o Simulasi_Potongan_Android_Project.zip -d .
+        run: unzip -o Simulasi_Potongan_Android_Project_fix.zip -d .
 
       - name: Build debug APK
         working-directory: SimulasiPotonganAndroid
