@@ -1,0 +1,763 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#123d32"><title>Simulasi Potongan</title>
+<style>
+:root{--g:#123d32;--g2:#1b5a48;--bg:#f2f6f3;--ink:#17231e;--muted:#68766f;--line:#dfe8e2;--white:#fff;--gold:#f4edda;--red:#a53a32}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px system-ui,-apple-system,Segoe UI,Roboto,sans-serif;padding-bottom:76px}.top{background:linear-gradient(135deg,var(--g),var(--g2));color:#fff;padding:22px 18px;border-radius:0 0 23px 23px}.eyebrow{font-size:10px;letter-spacing:1.5px;opacity:.8;font-weight:800}.top h1{font-size:25px;margin:5px 0}.top p{margin:0;color:#d6e7df;font-size:13px}.wrap{padding:15px;max-width:680px;margin:auto}.page{display:none}.page.active{display:block}.section-title{font-size:17px;font-weight:850;margin:16px 2px 10px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.tile,.panel{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px;box-shadow:0 3px 12px #173d320c}.tile{text-align:left;color:var(--ink);min-height:105px}.ico{width:36px;height:36px;border-radius:12px;background:#e9f2ed;display:grid;place-items:center;font-size:20px;margin-bottom:9px}.tile b{display:block;font-size:14px}.tile small{display:block;color:var(--muted);font-size:11px;margin-top:4px;line-height:1.4}.panel{margin-bottom:12px}.panel h3{margin:0 0 10px;font-size:14px}.field{margin:10px 0}.field label{display:block;font-size:12px;font-weight:750;color:#44544b;margin-bottom:5px}.field input,.field select{width:100%;border:1px solid #ccd9d0;background:#fff;border-radius:10px;padding:12px;font:inherit;color:var(--ink);min-height:44px}.field input:disabled{background:#edf2ee!important;color:#52645a!important;border:1px dashed #aebdb2!important;opacity:1;cursor:not-allowed;-webkit-text-fill-color:#52645a}.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.muted{color:var(--muted);font-size:12px;line-height:1.5}.btn{width:100%;border:0;background:var(--g);color:#fff;border-radius:12px;padding:13px;font-size:14px;font-weight:800;margin-top:8px}.btn.secondary{background:#e7f0ea;color:var(--g)}.result{display:grid;grid-template-columns:1fr 1fr;gap:9px}.metric{background:#f2f7f3;border:1px solid #e0eae3;border-radius:12px;padding:11px}.metric small{display:block;color:var(--muted);font-size:11px}.metric strong{display:block;font-size:17px;margin-top:3px;overflow-wrap:anywhere}.metric.wide{grid-column:1/-1;background:#e7f3eb}.line{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid var(--line);font-size:13px}.line:last-child{border:0}.line b{text-align:right}.pill{display:inline-block;padding:5px 9px;border-radius:30px;background:#e7f3ec;color:#28634d;font-size:11px;font-weight:750}.warn{background:#fff5e4;color:#74551b;border:1px solid #f0dfb9;padding:10px;border-radius:11px;font-size:12px;line-height:1.5;margin:10px 0}.nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:8px 4px calc(8px + env(safe-area-inset-bottom));z-index:5}.nav button{border:0;background:none;color:#718078;font-size:10px;font-weight:700;display:grid;gap:3px;justify-items:center}.nav span{font-size:19px}.nav button.active{color:var(--g)}.back{border:0;background:none;color:var(--g);font-weight:800;padding:8px 0}.points-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:7px;margin-top:12px}.point{display:flex;justify-content:space-between;align-items:center;padding:9px 10px;border:1px solid var(--line);border-radius:10px;background:#f7faf8;font-size:13px}.point small{color:var(--muted)}.point.extreme{background:#fff0ed;border-color:#efc7c0;color:#8b3028}.hide{display:none!important}
+
+.metric-emphasis{background:#fff;border:2px solid #b8cfc1}
+.metric-emphasis strong{font-size:22px;font-weight:950;line-height:1.25}
+.metric-emphasis small{font-weight:800;color:#34483d}
+.metric-emphasis.positive{background:#fff0ee;border-color:#d95b50}
+.metric-emphasis.positive strong{color:#b42318}
+.metric-emphasis.negative{background:#eaf6ee;border-color:#27945a}
+.metric-emphasis.negative strong{color:#167342}
+.conclusion{margin-top:14px;padding:15px;border-radius:14px;border:2px solid #cbd5ce;background:#f4f7f5}
+.conclusion-title{font-size:12px;font-weight:850;letter-spacing:.3px;text-transform:uppercase;margin-bottom:7px}
+.conclusion strong{display:block;font-size:18px;line-height:1.35}
+.conclusion p{font-size:13px;line-height:1.5;margin:7px 0 0}
+.conclusion.seller{background:#fff0ee;border-color:#d95b50;color:#9f241d}
+.conclusion.factory{background:#eaf6ee;border-color:#27945a;color:#145c35}
+.conclusion.neutral{background:#f4f7f5;border-color:#cbd5ce;color:#44544b}
+
+/* SIMULASI POTONGAN • MODERN 3D UI */
+:root{--g:#123d32;--g2:#1b6953;--bg:#edf3ef;--ink:#14231d;--muted:#687a70;--line:#dce8e0;--white:#fff;--gold:#f4edda;--red:#a53a32}
+body{background:radial-gradient(ellipse at 12% 0%,#e0eee6 0,transparent 42%),linear-gradient(180deg,#f4f8f5,#eaf1ec);padding-bottom:88px}
+.top{position:relative;overflow:hidden;padding:26px 20px 30px;border-radius:0 0 30px 30px;background:linear-gradient(145deg,#0d3028,#15523f 54%,#24765a);box-shadow:0 13px 28px #0b392b38}
+.top:before{content:"";position:absolute;width:210px;height:210px;border-radius:50%;right:-72px;top:-92px;background:linear-gradient(145deg,#ffffff30,#ffffff05);border:1px solid #ffffff20;box-shadow:inset 0 3px 18px #ffffff22}
+.top:after{content:"";position:absolute;width:125px;height:125px;border-radius:36px;right:65px;bottom:-92px;transform:rotate(35deg);background:linear-gradient(145deg,#ffffff18,#ffffff03);border:1px solid #ffffff18}
+.top h1{position:relative;z-index:1;font-size:27px;letter-spacing:-.6px;text-shadow:0 2px 4px #0003}
+.top p,.top .eyebrow{position:relative;z-index:1}
+.wrap{padding:17px 15px 24px}.section-title{font-size:18px;letter-spacing:-.3px;margin:18px 2px 13px}
+.grid{gap:13px}
+.tile,.panel{border:1px solid #ffffff;background:linear-gradient(155deg,#fff 0%,#f8fbf9 72%,#eef5f0 100%);box-shadow:0 9px 0 #dbe7df,0 13px 24px #173d3214,inset 0 1px 0 #fff}
+.tile{position:relative;overflow:hidden;border-radius:19px;min-height:126px;padding:15px 13px 17px;transition:transform .16s ease,box-shadow .16s ease;cursor:pointer}
+.tile:before{content:"";position:absolute;inset:0 0 auto;height:48%;background:linear-gradient(180deg,#fff9,transparent);pointer-events:none}
+.tile:active{transform:translateY(5px);box-shadow:0 3px 0 #dbe7df,0 6px 12px #173d3214}
+.ico{position:relative;width:43px;height:43px;border-radius:15px;background:linear-gradient(145deg,#e4f3e9,#cfe4d6);box-shadow:0 4px 0 #bdd5c5,0 7px 13px #1b5a4820,inset 0 1px 0 #fff;display:grid;place-items:center;font-size:22px;margin-bottom:12px}
+.tile b,.tile small{position:relative}.tile b{font-size:14px;letter-spacing:-.15px}.tile small{font-size:11px;line-height:1.45}
+.panel{border-radius:19px;padding:16px;margin-bottom:14px;box-shadow:0 7px 0 #dfe9e2,0 11px 22px #173d3210,inset 0 1px 0 #fff}
+.panel h3{font-size:14px;letter-spacing:.1px}
+.field input,.field select{border:1px solid #d5e2d9;border-radius:13px;background:linear-gradient(180deg,#fff,#f7faf8);box-shadow:inset 0 2px 4px #183c2b0a;transition:border .15s,box-shadow .15s}
+.field input:focus,.field select:focus{outline:none;border-color:#5c9b7c;box-shadow:0 0 0 3px #5c9b7c20,inset 0 2px 4px #183c2b0a}
+.btn{border-radius:14px;background:linear-gradient(145deg,#1c684f,#104333);box-shadow:0 5px 0 #0b3529,0 9px 16px #0b392b24,inset 0 1px 0 #ffffff30;transition:transform .14s,box-shadow .14s}
+.btn:active{transform:translateY(4px);box-shadow:0 1px 0 #0b3529,0 3px 7px #0b392b20}
+.btn.secondary{background:linear-gradient(145deg,#edf7f0,#dcece1);color:#164b38;box-shadow:0 4px 0 #c9ddcf,0 7px 12px #173d3210,inset 0 1px 0 #fff}
+.metric{border-radius:15px;background:linear-gradient(145deg,#fff,#edf5ef);border:1px solid #e1ebe4;box-shadow:0 3px 8px #173d320a,inset 0 1px 0 #fff}
+.metric.wide{background:linear-gradient(145deg,#eaf6ed,#dcefe2)}
+.nav{background:linear-gradient(180deg,#fff,#f0f6f2);border-top:1px solid #dbe7df;box-shadow:0 -8px 22px #163d2d12;padding-top:10px;z-index:20}
+.nav button{min-width:62px;padding:4px 8px 5px;border-radius:13px;transition:background .15s,transform .15s}
+.nav button span{width:34px;height:29px;display:grid;place-items:center;border-radius:11px;background:linear-gradient(145deg,#f0f6f2,#e2eee6);box-shadow:0 2px 0 #d6e4da;font-size:19px}
+.nav button.active{color:#14513b}.nav button.active span{background:linear-gradient(145deg,#1b684e,#104333);color:#fff;box-shadow:0 3px 0 #0b3529,0 5px 10px #0b392b30}
+.pill{box-shadow:inset 0 1px 0 #fff}
+.page.active{animation:pageIn .22s ease both}
+@keyframes pageIn{from{opacity:.35;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.back{font-size:13px;padding:9px 12px;border-radius:12px;background:linear-gradient(145deg,#fff,#eaf2ec);box-shadow:0 3px 0 #d9e5dc;color:#174d3a}
+.point{border-radius:12px;box-shadow:0 2px 5px #173d3208;min-width:0;gap:5px;font-size:clamp(10px,2.7vw,13px);padding:clamp(7px,1.8vw,10px)}
+.point span{min-width:0;overflow-wrap:anywhere}.point b{flex:0 0 auto;font-size:clamp(12px,3vw,15px)}.points-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+#menuPopup{position:fixed;inset:0;z-index:1000;display:none;align-items:flex-end;justify-content:center;background:#071a13a6;backdrop-filter:blur(7px);padding:18px}
+#menuPopup.show{display:flex;animation:fadeIn .18s ease}
+.popup-card{width:min(100%,440px);border-radius:26px;padding:22px;background:linear-gradient(150deg,#fff,#edf5ef);box-shadow:0 20px 55px #0005,inset 0 1px 0 #fff;transform:translateY(24px);animation:popupIn .22s cubic-bezier(.2,.8,.2,1) forwards}
+.popup-handle{width:42px;height:5px;border-radius:9px;background:#cbd9cf;margin:-9px auto 19px}
+.popup-icon{width:62px;height:62px;border-radius:20px;display:grid;place-items:center;font-size:30px;background:linear-gradient(145deg,#e8f5ec,#cfe5d7);box-shadow:0 5px 0 #bfd7c7,0 9px 18px #173d321a;margin-bottom:15px}
+.popup-card h2{font-size:21px;margin:0 0 7px;letter-spacing:-.4px}.popup-card p{color:#61736a;font-size:13px;line-height:1.55;margin:0 0 16px}
+.popup-actions{display:grid;grid-template-columns:1fr 1.3fr;gap:10px}.popup-actions button{margin:0}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}@keyframes popupIn{to{transform:translateY(0)}}
+@media(min-width:600px){#menuPopup{align-items:center}}
+
+
+/* Premium custom option popup, matching the emerald-gold home theme */
+.reset-all-card{display:flex;align-items:center;gap:12px;justify-content:space-between;background:linear-gradient(145deg,#fff,#f5f8f1);border:1px solid #e2d8b7;box-shadow:0 5px 0 #e7dfca,0 10px 20px #173d3210}
+.reset-all-card .btn{width:auto;min-width:92px;margin:0;white-space:nowrap}
+.field select{appearance:none;-webkit-appearance:none;color:transparent!important;text-shadow:0 0 0 transparent;position:absolute;inset:auto;pointer-events:none;width:1px;height:1px;opacity:0}
+.custom-select{width:100%;min-height:48px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;border:1px solid #d8e3da;border-radius:14px;background:linear-gradient(180deg,#fff,#f2f7f3);color:#183c2d;font:inherit;text-align:left;box-shadow:inset 0 1px 0 #fff,0 3px 0 #e2ebe4,0 6px 12px #173d3209}
+.custom-select:after{content:"⌄";font-size:22px;color:#236047;line-height:1}
+.custom-select:active{transform:translateY(2px);box-shadow:0 1px 0 #dce8df}
+.select-overlay{position:fixed;inset:0;z-index:12000;display:none;align-items:center;justify-content:center;padding:16px 16px calc(92px + env(safe-area-inset-bottom));background:#071a13a8;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.select-overlay.show{display:flex;animation:fadeIn .16s ease}
+/* Posisikan dialog di tengah area konten, di atas navigasi bawah Android/WebView. */
+.select-card{width:min(100%,460px);max-height:min(calc(100dvh - 126px - env(safe-area-inset-bottom)),680px);max-height:min(calc(100vh - 126px - env(safe-area-inset-bottom)),680px);overflow:auto;border-radius:26px;padding:20px;background:linear-gradient(150deg,#fff,#edf4ef);box-shadow:0 22px 60px #0006,inset 0 1px 0 #fff;animation:popupIn .2s cubic-bezier(.2,.8,.2,1) forwards}
+.select-options{max-height:min(48vh,440px);overflow-y:auto;overscroll-behavior:contain}
+.select-heading{font-size:19px;font-weight:900;color:#153e2e;margin:0 0 13px}
+.select-options{display:grid;gap:8px;max-height:55vh;overflow:auto;padding:2px 3px 10px}
+.select-option{width:100%;display:flex;align-items:center;justify-content:space-between;gap:12px;text-align:left;border:1px solid #dce8df;border-radius:15px;padding:14px;background:linear-gradient(145deg,#fff,#f2f7f3);color:#203b2e;font:600 15px system-ui;box-shadow:0 3px 0 #dce8df,0 6px 12px #173d320b}
+.select-option.selected{border-color:#b99b55;background:linear-gradient(145deg,#fffdf5,#f4edda);box-shadow:0 3px 0 #e2d5b5,0 7px 14px #8b74301c;color:#604b1c}
+.select-option .check{font-size:19px;color:#8c6d2d}
+@media(min-width:600px){.select-overlay{align-items:center;padding:20px}.select-card{max-height: min(82vh,680px)}}
+
+/* Android WebView navigation reliability */
+html,body{min-height:100%;}
+.nav{display:flex!important;position:fixed!important;left:0!important;right:0!important;bottom:0!important;visibility:visible!important;opacity:1!important;z-index:9999!important;min-height:66px;padding-bottom:calc(8px + env(safe-area-inset-bottom))!important;}
+body{padding-bottom:calc(88px + env(safe-area-inset-bottom))!important;}
+.nav button{flex:1;touch-action:manipulation;cursor:pointer;}
+.tile{cursor:pointer;touch-action:manipulation;}
+
+/* Dialog notifikasi premium — menggantikan popup bawaan WebView */
+#appAlert{position:fixed;inset:0;z-index:5000;display:none;align-items:center;justify-content:center;padding:22px;background:rgba(5,24,17,.58);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+#appAlert.show{display:flex;animation:appAlertFade .18s ease}
+.app-alert-card{width:min(100%,420px);border:1px solid rgba(255,255,255,.9);border-radius:26px;padding:23px 22px 19px;background:linear-gradient(150deg,#fff 0%,#f5faf6 62%,#e8f2eb 100%);box-shadow:0 22px 60px rgba(0,0,0,.32),inset 0 1px 0 #fff;animation:appAlertUp .22s cubic-bezier(.2,.8,.2,1)}
+.app-alert-mark{width:58px;height:58px;border-radius:19px;display:grid;place-items:center;margin:0 auto 14px;color:#fff;font-size:27px;background:linear-gradient(145deg,#23785b,#104532);box-shadow:0 5px 0 #0b392b,0 10px 18px rgba(15,70,48,.2),inset 0 1px 0 #ffffff55}
+.app-alert-card h2{margin:0 0 8px;text-align:center;color:#153d2e;font-size:20px;letter-spacing:-.3px}
+.app-alert-card p{margin:0;color:#607168;text-align:center;font-size:14px;line-height:1.6;overflow-wrap:anywhere;white-space:pre-line}
+.app-alert-ok{width:100%;margin-top:20px;border:0;border-radius:14px;padding:13px 16px;color:#fff;font:800 14px system-ui;background:linear-gradient(145deg,#1d6a50,#104331);box-shadow:0 4px 0 #0b3529,0 8px 14px rgba(10,55,39,.17)}
+.app-alert-ok:active{transform:translateY(3px);box-shadow:0 1px 0 #0b3529}
+@keyframes appAlertFade{from{opacity:0}to{opacity:1}}@keyframes appAlertUp{from{opacity:.6;transform:translateY(14px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}
+
+/* Tata letak daftar database referensi: konsisten dan proporsional di layar HP */
+#vehicleList{display:block;color:var(--muted)}
+.ref-list-heading{display:flex;justify-content:space-between;align-items:center;margin:15px 0 7px;padding:0 2px;color:#315447;font-size:12px;font-weight:800}
+.ref-list-heading b{padding:4px 9px;border-radius:20px;background:#e7f2eb;color:#1b5a43;font-size:11px}
+.vehicle-entry{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:12px;padding:13px 2px;border-bottom:1px solid #dfe8e2;min-height:82px}
+.vehicle-entry:last-child{border-bottom:0}
+.vehicle-info{min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:4px}
+.vehicle-plate{font-size:15px;line-height:1.25;color:#203d31;letter-spacing:.2px;overflow-wrap:anywhere}
+.vehicle-meta{display:flex;flex-wrap:wrap;align-items:center;gap:5px;color:#718078;font-size:12px;line-height:1.4}
+.vehicle-meta strong{font-weight:700;color:#52645a;white-space:nowrap}
+.vehicle-dot{color:#b0beb5}
+.vehicle-source{font-size:9px;letter-spacing:.65px;font-weight:800;color:#7a6940;background:#f5f0e2;border:1px solid #e8dfc6;border-radius:20px;padding:2px 7px;margin-top:2px}
+.vehicle-actions{display:flex;align-items:center;justify-content:flex-end;gap:7px;flex-shrink:0}
+.ref-action{width:66px;min-height:38px;padding:8px 7px;margin:0;border:1px solid #dce9df;border-radius:12px;font:800 12px system-ui;box-shadow:0 3px 0 #d4e3d8,0 5px 9px #173d320c;touch-action:manipulation}
+.ref-action.edit{background:linear-gradient(145deg,#f2faf4,#e3f0e7);color:#17543d}
+.ref-action.delete{background:linear-gradient(145deg,#fff8f6,#f8e9e5);border-color:#eed8d2;color:#a0443b;box-shadow:0 3px 0 #ead4ce,0 5px 9px #6c28200c}
+.ref-action:active{transform:translateY(2px);box-shadow:0 1px 0 #d4e3d8}
+.ref-empty{padding:20px 12px;text-align:center;border:1px dashed #cbd9cf;border-radius:14px;background:#f8fbf8;color:#718078;font-size:13px}
+@media(max-width:360px){.vehicle-entry{gap:7px}.vehicle-actions{gap:5px}.ref-action{width:58px;font-size:11px;padding:7px 4px}.vehicle-plate{font-size:14px}}
+
+
+/* Navigasi bawah model swipe: tersembunyi saat tidak dipakai, geser/tap untuk membuka */
+.nav{transition:transform .28s cubic-bezier(.2,.75,.25,1)!important;will-change:transform}
+.nav.nav-collapsed{transform:translateY(calc(100% - 14px))!important}
+.nav.nav-expanded{transform:translateY(0)!important}
+.nav-toggle{position:fixed;left:50%;bottom:calc(3px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:10001;width:68px;height:18px;border:0;border-radius:12px 12px 0 0;background:linear-gradient(180deg,#e8f2eb,#d9e9df);box-shadow:0 -2px 8px #173d3215;display:grid;place-items:center;padding:0;touch-action:manipulation}
+.nav-toggle:before{content:"";width:28px;height:4px;border-radius:8px;background:#71917e}
+.nav-toggle[aria-expanded="true"]{display:none}
+.nav.nav-expanded{padding-bottom:calc(8px + env(safe-area-inset-bottom))!important}
+@media(prefers-reduced-motion:reduce){.nav{transition:none!important}}
+
+
+/* RESPONSIVE TYPOGRAPHY + TAP FIX: keep controls readable and reliably clickable */
+html{width:100%;min-width:0;overflow-x:hidden;-webkit-text-size-adjust:100%;text-size-adjust:100%;}
+body{width:100%;min-width:0;min-height:100vh;overflow-x:hidden;font-size:16px;line-height:1.5;}
+*,*::before,*::after{box-sizing:border-box;}
+button,a,[role="button"],.custom-select{touch-action:manipulation;-webkit-tap-highlight-color:transparent;cursor:pointer;}
+button{position:relative;}
+.page{width:100%;min-width:0;}
+.wrap{width:100%;max-width:760px;margin-inline:auto;padding:clamp(14px,3vw,24px);}
+.top{padding:clamp(20px,4vw,30px) clamp(16px,4vw,30px);}
+.top h1{font-size:clamp(24px,5.4vw,34px);line-height:1.15;}
+.top p{font-size:clamp(13px,2.8vw,16px);}
+.eyebrow{font-size:clamp(10px,2.2vw,12px);}
+.section-title{font-size:clamp(19px,4vw,24px);line-height:1.25;margin:clamp(16px,3vw,24px) 2px 12px;}
+.tile{min-width:0;padding:clamp(14px,3vw,20px);min-height:clamp(118px,22vw,156px);border-radius:20px;}
+.tile b{font-size:clamp(15px,3.2vw,19px);line-height:1.25;}
+.tile small{font-size:clamp(12px,2.6vw,15px);line-height:1.45;}
+.ico{width:clamp(40px,9vw,52px);height:clamp(40px,9vw,52px);font-size:clamp(21px,4.8vw,27px);}
+.panel{min-width:0;padding:clamp(14px,3.3vw,22px);border-radius:clamp(16px,3vw,22px);}
+.panel h3{font-size:clamp(16px,3.4vw,19px);line-height:1.3;}
+.field{min-width:0;margin:12px 0;}
+.field label{font-size:clamp(13px,2.8vw,16px);line-height:1.35;}
+.field input,.field select,.custom-select{width:100%;min-width:0;min-height:50px;padding:clamp(11px,2.6vw,15px);font-size:clamp(15px,3.2vw,18px);line-height:1.35;border-radius:14px;}
+.custom-select{display:flex;align-items:center;justify-content:space-between;}
+.btn{min-height:48px;padding:clamp(12px,2.8vw,16px);font-size:clamp(14px,3vw,17px);line-height:1.3;white-space:normal;}
+.muted,.warn{font-size:clamp(12px,2.7vw,15px);line-height:1.55;}
+.result,.points-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(7px,1.8vw,12px);}
+.metric{min-width:0;padding:clamp(9px,2.2vw,14px);}
+.metric small{font-size:clamp(11px,2.3vw,13px);line-height:1.35;}
+.metric strong{font-size:clamp(15px,3.5vw,21px);line-height:1.3;overflow-wrap:anywhere;}
+.line{font-size:clamp(13px,2.8vw,16px);gap:8px;}
+.back{font-size:clamp(14px,2.8vw,16px);}
+.vehicle-plate{font-size:clamp(15px,3.2vw,18px);}
+.vehicle-meta{font-size:clamp(12px,2.6vw,14px);}
+.ref-action{font-size:clamp(12px,2.5vw,14px);min-height:40px;}
+.nav{z-index:9999!important;}
+.nav button{font-size:clamp(10px,2.2vw,12px);min-width:0;}
+.nav button span{font-size:clamp(18px,4vw,22px);}
+.select-overlay{z-index:12000;align-items:center;justify-content:center;padding:16px 14px calc(82px + env(safe-area-inset-bottom));}
+.select-card,.popup-card,.app-alert-card{width:min(100%,480px);max-height:calc(100vh - 36px - env(safe-area-inset-top) - env(safe-area-inset-bottom));overflow-y:auto;overscroll-behavior:contain;}
+.select-heading{font-size:clamp(18px,4vw,22px);}
+.select-option{font-size:clamp(14px,3vw,17px);padding:clamp(12px,3vw,16px);}
+#menuPopup,#appAlert{z-index:11000;}
+@media(max-width:420px){
+ .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;}
+ .row2{grid-template-columns:minmax(0,1fr);gap:4px;}
+ .wrap{padding:14px 12px 26px;}
+ .vehicle-entry{grid-template-columns:minmax(0,1fr) auto;gap:8px;}
+ .vehicle-actions{gap:5px;}
+ .ref-action{width:58px;padding:7px 4px;}
+}
+@media(max-width:360px){
+ .grid{grid-template-columns:minmax(0,1fr);}
+ .result{grid-template-columns:minmax(0,1fr);}
+ .vehicle-entry{grid-template-columns:minmax(0,1fr);align-items:start;}
+ .vehicle-actions{justify-content:flex-start;}
+ .tile{min-height:unset;}
+ .top h1{font-size:23px;}
+}
+@media(min-width:600px){
+ .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;}
+ .row2{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;}
+ .wrap{padding:24px;}
+}
+@media(min-width:900px){
+ .wrap{max-width:820px;}
+ .grid{grid-template-columns:repeat(3,minmax(0,1fr));}
+}
+
+
+/* Generator OCC/MIX: tata letak dua kolom yang seimbang */
+#occ .row2,#mix .row2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(8px,2vw,14px);align-items:start}
+#occ .result,#mix .result{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(8px,2vw,12px)}
+#occ .points-grid,#mix .points-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(8px,2vw,12px)}
+#occ .point,#mix .point{min-width:0;min-height:48px;padding:clamp(9px,2.2vw,13px);gap:6px;font-size:clamp(12px,2.8vw,15px);line-height:1.25}
+#occ .point span,#mix .point span{font-size:clamp(12px,2.8vw,15px);line-height:1.25;white-space:normal}
+#occ .point b,#mix .point b{font-size:clamp(14px,3.2vw,17px);font-weight:850}
+#occ .metric,#mix .metric{min-width:0;min-height:72px;padding:clamp(10px,2.5vw,15px);display:flex;flex-direction:column;justify-content:center}
+#occ .metric small,#mix .metric small{font-size:clamp(11px,2.5vw,14px);line-height:1.3;overflow-wrap:anywhere}
+#occ .metric strong,#mix .metric strong{font-size:clamp(16px,3.8vw,22px);line-height:1.25;overflow-wrap:anywhere}
+#occ .metric.wide,#mix .metric.wide{grid-column:1/-1;min-height:76px}
+#occ .panel h3,#mix .panel h3{font-size:clamp(16px,3.5vw,20px);line-height:1.3}
+@media(max-width:360px){#occ .result,#mix .result{grid-template-columns:repeat(2,minmax(0,1fr))}#occ .row2,#mix .row2{grid-template-columns:repeat(2,minmax(0,1fr))}#occ .point,#mix .point{padding:8px 7px;gap:4px}}
+
+</style></head><body>
+<header class="top"><div class="eyebrow">APLIKASI PENGOLAHAN DATA • OFFLINE</div><h1>Simulasi Potongan</h1><p>Kalkulator pembelian OCC &amp; MIX</p></header>
+<main class="wrap">
+<section id="home" class="page active"><div class="section-title">Menu utama</div>
+<div class="grid">
+<button class="tile" onclick="go('calc')"><div class="ico">🧮</div><b>Kalkulator</b><small>Berat, potongan, harga dan nilai transaksi</small></button>
+<button class="tile" onclick="go('breakdown')"><div class="ico">📊</div><b>Analisis Breakdown</b><small>Komposisi OCC, MIX dan air</small></button>
+<button class="tile" onclick="go('occ')"><div class="ico">🎲</div><b>Generator OCC</b><small>Segera pada tahap berikutnya</small></button>
+<button class="tile" onclick="go('mix')"><div class="ico">🎯</div><b>Generator MIX</b><small>Segera pada tahap berikutnya</small></button>
+<button class="tile" onclick="go('refs')"><div class="ico">🗂️</div><b>Database Referensi</b><small>Plat kendaraan dan harga</small></button>
+<button class="tile" onclick="go('history')"><div class="ico">🧾</div><b>Riwayat</b><small>Transaksi tersimpan di HP</small></button>
+</div><div class="section-title">Status pembangunan</div><div class="panel"><span class="pill">Tahap 2 • Kalkulator aktif</span><p class="muted">Kalkulator dasar dan analisis breakdown sudah dapat digunakan. Database referensi Excel: <b id="homeVehicleCount">memuat jumlah plat...</b>. Jumlah mengikuti data kendaraan yang benar-benar tersimpan di HP. Data dapat diedit langsung di HP.</p></div></section>
+<section id="calc" class="page"><button class="back" onclick="go('home')">← Menu utama</button><div class="section-title">Kalkulator Pembelian</div><button class="btn secondary" onclick="resetCalculator()">↺ Reset input kalkulator</button>
+<div class="panel"><h3>Input transaksi</h3><div class="field"><label>Berat kotor (mobil + muatan), kg</label><input id="gross" type="number" inputmode="decimal" value="" oninput="calculate()"></div><div class="field"><label>Jenis bahan</label><select id="material" onchange="materialChanged()"><option>OCC Pabrik</option><option>MIX Pabrik</option><option>OCC Press</option><option selected>OCC Press (Kontrak)</option><option>OCC Luar Pulau</option><option>OCC Luar Pulau (Kontrak)</option></select></div><div class="field"><label>Nomor plat kendaraan (opsional)</label><select id="plateLookup" onchange="usePlate()"><option value="">-- Pilih nomor plat --</option></select><div class="muted">Plat ditampilkan terpisah dari jenis bahan. Pilih jenis bahan terlebih dahulu agar daftar plat sesuai kategori. Plat yang dipilih hanya mengisi tara otomatis.</div></div><div class="field"><label>Berat mobil kosong / tara, kg</label><input id="tare" type="number" inputmode="decimal" value="" oninput="calculate()"></div><div class="field"><label>Jumlah bal</label><input id="bales" type="number" inputmode="decimal" value="" oninput="calculate()"></div><div class="field"><label>Metode potongan</label><select id="method" onchange="methodChange();calculate()"><option value="pct">Persentase (%)</option><option value="bale">Standar Kg/Bal</option><option value="price">Harga Efektif/kg Aktual</option></select></div><div class="field"><label id="deductLabel">Nilai potongan (%)</label><input id="deduct" type="number" inputmode="decimal" step="0.01" value="" oninput="calculate()"></div></div>
+<div class="panel"><h3>Hasil perhitungan</h3><div id="status" class="pill">Menunggu input</div><div class="result" style="margin-top:10px"><div class="metric"><small>Berat bersih (kg)</small><strong id="net">—</strong></div><div class="metric"><small>Harga beli / kg (Rp/kg)</small><strong id="price">—</strong></div><div class="metric"><small>Standar berat / bal (kg/bal)</small><strong id="std">—</strong></div><div class="metric"><small>Berat diterima (kg)</small><strong id="accepted">—</strong></div><div class="metric"><small>Berat potongan (kg)</small><strong id="cutkg">—</strong></div><div class="metric"><small>Potongan per bal (kg/bal)</small><strong id="cutbale">—</strong></div><div class="metric"><small>Persentase potongan (%)</small><strong id="cutpct">—</strong></div><div class="metric"><small>Nilai potongan (Rp)</small><strong id="cutrp">—</strong></div><div class="metric wide"><small>TOTAL PEMBAYARAN (Rp)</small><strong id="payment">—</strong></div><div class="metric wide"><small>Harga efektif aktual / kg (Rp/kg)</small><strong id="effective">—</strong></div></div></div>
+<button class="btn secondary" onclick="saveHistory()">Simpan transaksi di HP</button><div class="warn">Harga master mengikuti nilai pada sheet KALKULATOR. Biaya operasional dikelola di menu Breakdown dan disimpan di HP.</div></section>
+<section id="breakdown" class="page"><button class="back" onclick="go('home')">← Menu utama</button><div class="section-title">Analisis Breakdown</div><button class="btn secondary" onclick="resetBreakdown()">↺ Reset input breakdown</button><div class="panel"><h3>Komposisi breakdown</h3><div class="field"><label>Berat bersih transaksi (kg) • otomatis dari Kalkulator</label><input id="bnet" type="number" value="" disabled aria-disabled="true" tabindex="-1"></div><div class="field"><label>Metode input breakdown (berlaku untuk OCC dan MIX)</label><select id="breakdownMode" onchange="changeBreakdownMode()"><option value="kg">Berat (kg)</option><option value="pct">Persentase (%)</option></select></div><div class="row2"><div class="field"><label id="occInputLabel">Berat OCC (kg)</label><input id="boccInput" type="number" inputmode="decimal" value="" oninput="breakdown()"></div><div class="field"><label id="mixInputLabel">Berat MIX (kg)</label><input id="bmixInput" type="number" inputmode="decimal" value="" oninput="breakdown()"></div></div><div class="row2"><div class="field"><label>Harga OCC (Rp/kg) • otomatis dari Referensi</label><input id="pocc" type="number" value="" disabled aria-disabled="true" tabindex="-1"></div><div class="field"><label>Harga MIX (Rp/kg) • otomatis dari Referensi</label><input id="pmix" type="number" value="" disabled aria-disabled="true" tabindex="-1"></div></div><div class="field"><label>Harga efektif aktual (Rp/kg) • otomatis dari Kalkulator</label><input id="actual" type="number" value="" disabled aria-disabled="true" tabindex="-1"></div><p class="muted">Berat bersih dan harga terkunci agar selalu mengikuti data Kalkulator dan Referensi. Satu metode input berlaku sekaligus untuk OCC dan MIX. Kedua kolom otomatis mengikuti pilihan kg atau persentase.</p></div><div class="panel"><h3>Biaya operasional</h3><div class="row2"><div class="field"><label>Ekspedisi (Rp/kg)</label><input id="ship" type="number" value="" oninput="saveOperatingCosts();calculate()"></div><div class="field"><label>Solar + kawat + operator (Rp/kg)</label><input id="fuel" type="number" value="" oninput="saveOperatingCosts();calculate()"></div></div><div class="field"><label>Pegawai (Rp/kg)</label><input id="staff" type="number" value="" oninput="saveOperatingCosts();calculate()"></div><div class="line"><span>Total biaya operasional / kg (Rp/kg)</span><b id="opkg">—</b></div><div class="line"><span>Total biaya operasional (Rp)</span><b id="optotal">—</b></div><div class="line"><span>Harga efektif aktual setelah biaya / kg (Rp/kg)</span><b id="netmargin">—</b></div><div class="line"><span>Nilai transaksi setelah biaya (Rp)</span><b id="nettotal">—</b></div></div><div class="panel"><h3>Hasil breakdown</h3><div class="result"><div class="metric"><small>Berat OCC aktual hasil konversi (kg)</small><strong id="occactualkg">—</strong></div><div class="metric"><small>Berat MIX aktual hasil konversi (kg)</small><strong id="mixactualkg">—</strong></div><div class="metric"><small>Persentase OCC aktual (%)</small><strong id="occactualpct">—</strong></div><div class="metric"><small>Persentase MIX aktual (%)</small><strong id="mixactualpct">—</strong></div><div class="metric"><small>Berat air otomatis (kg)</small><strong id="water">—</strong></div><div class="metric"><small>Persentase air (%)</small><strong id="waterpct">—</strong></div><div class="metric"><small>Total breakdown (kg)</small><strong id="totalbd">—</strong></div><div class="metric"><small>Nilai OCC (Rp)</small><strong id="vocc">—</strong></div><div class="metric"><small>Nilai MIX (Rp)</small><strong id="vmix">—</strong></div><div class="metric"><small>Total nilai material (Rp)</small><strong id="vtotal">—</strong></div><div class="metric metric-emphasis"><small>Harga teoritis breakdown / kg (Rp/kg)</small><strong id="theory">—</strong></div><div class="metric metric-emphasis" id="diffCard"><small>Selisih harga aktual / kg (Rp/kg)</small><strong id="diff">—</strong></div><div class="metric"><small>Selisih nilai total (Rp)</small><strong id="diffsum">—</strong></div><div class="metric"><small>Biaya operasional / kg (Rp/kg)</small><strong id="bdopkg">—</strong></div><div class="metric"><small>Total biaya operasional (Rp)</small><strong id="bdoptotal">—</strong></div><div class="metric"><small>Harga teoritis + biaya / kg (Rp/kg)</small><strong id="theoryAfterCost">—</strong></div><div class="metric"><small>Nilai material setelah biaya (Rp)</small><strong id="materialAfterCost">—</strong></div><div class="metric"><small>Selisih aktual setelah biaya / kg (Rp/kg)</small><strong id="diffAfterCost">—</strong></div><div class="metric"><small>Selisih nilai setelah biaya (Rp)</small><strong id="diffsumAfterCost">—</strong></div></div><p class="muted">Berat air = berat bersih − berat OCC − berat MIX. Nilai material tidak memasukkan nilai air.</p><p id="breakdownStatus" class="muted">Komposisi breakdown valid.</p><div id="profitConclusion" class="conclusion neutral"><div class="conclusion-title">Kesimpulan analisis</div><strong id="conclusionHeadline">Menunggu hasil perhitungan</strong><p id="conclusionDetail">Kesimpulan akan mengikuti selisih harga aktual setelah biaya operasional.</p></div></div></section>
+<section id="occ" class="page"><button class="back" onclick="go('home')">← Menu utama</button><div class="section-title">Generator OCC</div><button class="btn secondary" onclick="resetGenerator('occ')">↺ Reset Generator OCC</button>
+<div class="panel"><h3>Pengaturan generator OCC</h3><div class="field"><label>Target hasil OCC (%)</label><input id="occTarget" type="number" step="0.01" value=""></div><div class="row2"><div class="field"><label>Maksimum per titik</label><input id="occMax" type="number" value="40"></div><div class="field"><label>Minimum per titik</label><input id="occMin" type="number" value="11"></div></div><div class="field"><label>Variasi 10 titik inti (±)</label><input id="occVar" type="number" value="4"></div><button class="btn" onclick="generatePoints('occ')">🎲 Generate 14 titik OCC</button><p class="muted">Mengikuti sheet Generator OCC: target hasil = rata-rata 10 titik inti − 12. Titik 11–12 adalah nilai terkecil dan titik 13–14 nilai terbesar; keempatnya tidak dihitung.</p></div>
+<div class="panel"><h3>Hasil 14 titik OCC</h3><div id="occGenStatus" class="pill">Atur target lalu tekan Generate</div><div id="occPoints" class="points-grid"></div><div class="result" style="margin-top:10px"><div class="metric"><small>Jumlah 10 titik inti</small><strong id="occSum">—</strong></div><div class="metric"><small>Rata-rata 10 titik inti</small><strong id="occAvg">—</strong></div><div class="metric wide"><small>HASIL PERHITUNGAN OCC</small><strong id="occResult">—</strong></div></div><button class="btn secondary" onclick="copyGenerator('occ')">Salin hasil OCC</button></div></section>
+<section id="mix" class="page"><button class="back" onclick="go('home')">← Menu utama</button><div class="section-title">Generator MIX</div><button class="btn secondary" onclick="resetGenerator('mix')">↺ Reset Generator MIX</button>
+<div class="panel"><h3>Pengaturan generator MIX</h3><div class="field"><label>Target hasil MIX (%)</label><input id="mixTarget" type="number" step="0.01" value=""></div><div class="row2"><div class="field"><label>Maksimum per titik</label><input id="mixMax" type="number" value="100"></div><div class="field"><label>Minimum per titik</label><input id="mixMin" type="number" value="30"></div></div><div class="field"><label>Variasi 10 titik inti (±)</label><input id="mixVar" type="number" value="3"></div><button class="btn" onclick="generatePoints('mix')">🎲 Generate 14 titik MIX</button><p class="muted">Mengikuti sheet Generator MIX: hasil = jumlah 10 titik inti ÷ 20 − 15. Titik 11–12 adalah nilai terkecil dan titik 13–14 nilai terbesar; keempatnya tidak dihitung.</p></div>
+<div class="panel"><h3>Hasil 14 titik MIX</h3><div id="mixGenStatus" class="pill">Atur target lalu tekan Generate</div><div id="mixPoints" class="points-grid"></div><div class="result" style="margin-top:10px"><div class="metric"><small>Jumlah 10 titik inti</small><strong id="mixSum">—</strong></div><div class="metric"><small>Rata-rata 10 titik inti</small><strong id="mixAvg">—</strong></div><div class="metric wide"><small>HASIL PERHITUNGAN MIX</small><strong id="mixResult">—</strong></div></div><button class="btn secondary" onclick="copyGenerator('mix')">Salin hasil MIX</button></div></section>
+<section id="refs" class="page"><button class="back" onclick="go('home')">← Menu utama</button><div class="section-title">Database Referensi</div>
+<div class="panel"><h3>Tambah / edit data kendaraan</h3><input id="editPlateId" type="hidden"><div class="row2"><div class="field"><label>Nomor plat</label><input id="refPlate" placeholder="Contoh: L 1234 AB"></div><div class="field"><label>Jenis barang</label><select id="refType"><option>OCC Pabrik</option><option>MIX Pabrik</option><option>OCC Luar Pulau</option><option>OCC Press</option></select></div></div><div class="field"><label>Berat tara (kg)</label><input id="refTare" type="number" inputmode="decimal" placeholder="Contoh: 10.300"></div><button class="btn" onclick="saveVehicle()">Simpan data kendaraan</button><button class="btn secondary" onclick="resetVehicleForm()">Kosongkan formulir</button></div>
+<div class="panel"><h3>Referensi Excel berhasil dimasukkan</h3><div id="importSummary" class="muted"></div><div class="field"><label>Cari nomor plat</label><input id="vehicleSearch" placeholder="Ketik nomor plat..." oninput="renderVehicles()"></div><div class="field"><label>Filter jenis barang</label><select id="vehicleFilter" onchange="renderVehicles()"><option value="">Semua jenis barang</option><option>OCC Pabrik</option><option>MIX Pabrik</option><option>OCC Luar Pulau</option><option>OCC Press</option></select></div><div id="vehicleList" class="muted">Memuat data kendaraan...</div><button class="btn secondary" onclick="showMoreVehicles()">Tampilkan 50 data berikutnya</button></div>
+<div class="panel"><h3>Edit master harga pembelian</h3><p class="muted">Harga awal diambil dari sheet KALKULATOR. Ubah sesuai kondisi pembelian.</p><div id="masterlist"></div><button class="btn secondary" onclick="resetPrices()">Kembalikan harga awal aplikasi</button></div>
+<div class="panel"><h3>Edit master harga pasar</h3><p class="muted">Harga pasar dari kolom master harga pasar di sheet KALKULATOR.</p><div id="marketlist"></div></div>
+<div class="panel"><h3>Backup lengkap</h3><p class="muted">Backup lengkap tersedia di menu Riwayat, termasuk referensi, harga, biaya operasional, dan riwayat transaksi.</p><button class="btn secondary" onclick="go('history')">Buka backup dan riwayat</button></div></section>
+<section id="history" class="page"><button class="back" onclick="go('home')">← Menu utama</button><div class="section-title">Riwayat transaksi</div><div class="panel"><h3>Transaksi tersimpan di HP</h3><p class="muted">Setiap transaksi menyimpan data kalkulator, komposisi breakdown, harga, biaya operasional, dan hasil analisis pada saat tombol Simpan ditekan.</p><div id="historylist" class="muted">Belum ada transaksi tersimpan.</div><button class="btn secondary" onclick="clearHistory()">↺ Reset / hapus seluruh riwayat</button></div><div class="panel"><h3>Laporan Excel dan backup database</h3><p class="muted">Laporan Excel hanya berisi data transaksi dari menu Kalkulator dalam 13 kolom. Backup JSON tetap disediakan khusus untuk memindahkan atau memulihkan seluruh database aplikasi.</p><button class="btn" onclick="exportDatabase()">📊 Unduh laporan Excel (data Kalkulator)</button><button class="btn secondary" onclick="exportRawBackup()">Unduh backup database (JSON)</button><input id="restoreFile" type="file" accept=".json,application/json" class="hide" onchange="restoreDatabase(event)"><button class="btn secondary" onclick="document.getElementById('restoreFile').click()">Restore dari file backup JSON</button><p class="muted">Restore akan mengganti data aplikasi saat ini dengan isi file backup. Buat backup terbaru sebelum restore.</p></div></section>
+<div class="muted" style="text-align:center;padding:8px 0 18px">Database Excel • <span id="footerVehicleCount">memuat jumlah plat...</span> • Versi impor 1</div></main><button type="button" class="nav-toggle" id="navToggle" aria-label="Tampilkan navigasi bawah" aria-expanded="false" onclick="toggleBottomNav(true)"></button><nav class="nav nav-collapsed"><button class="active" data-page="home" onclick="go('home')"><span>⌂</span>Beranda</button><button data-page="calc" onclick="go('calc')"><span>▦</span>Kalkulator</button><button data-page="breakdown" onclick="go('breakdown')"><span>◉</span>Breakdown</button><button data-page="refs" onclick="go('refs')"><span>▤</span>Data</button></nav>
+
+<div id="selectPopup" class="select-overlay" onclick="if(event.target===this)closeSelectPopup()">
+ <div class="select-card" role="dialog" aria-modal="true">
+  <div class="popup-handle"></div><div class="select-heading" id="selectPopupTitle">Pilih opsi</div>
+  <div id="selectPopupOptions" class="select-options"></div>
+  <button class="btn secondary" onclick="closeSelectPopup()">Tutup</button>
+ </div>
+</div>
+<div id="menuPopup" onclick="if(event.target===this)closeMenuPopup()">
+ <div class="popup-card" role="dialog" aria-modal="true" aria-labelledby="popupTitle">
+  <div class="popup-handle"></div><div class="popup-icon" id="popupIcon">🧮</div>
+  <h2 id="popupTitle">Menu</h2><p id="popupDesc">Deskripsi menu.</p>
+  <div class="popup-actions"><button class="btn secondary" onclick="closeMenuPopup()">Batal</button><button class="btn" onclick="launchMenuPopup()">Buka menu ›</button></div>
+ </div>
+</div>
+
+
+<div id="appAlert" role="dialog" aria-modal="true" aria-labelledby="appAlertTitle" onclick="if(event.target===this)closeAppAlert()">
+ <div class="app-alert-card"><div class="app-alert-mark" id="appAlertMark">✓</div><h2 id="appAlertTitle">Berhasil</h2><p id="appAlertMessage"></p><button class="app-alert-ok" onclick="closeAppAlert()">Oke</button></div>
+</div>
+<script>
+
+let popupTargetPage="home";
+
+/* Custom dropdowns: retain native select values and events, render a themed popup. */
+let activeCustomSelect=null;
+function setupCustomSelects(){
+ document.querySelectorAll('select').forEach(sel=>{
+  if(sel.dataset.customized)return;
+  sel.dataset.customized='1';
+  const btn=document.createElement('button');btn.type='button';btn.className='custom-select';btn.dataset.forSelect=sel.id;
+  btn.addEventListener('click',()=>openSelectPopup(sel));
+  sel.insertAdjacentElement('afterend',btn);
+  sel.addEventListener('change',()=>syncCustomSelect(sel));
+  syncCustomSelect(sel);
+ });
+}
+function syncCustomSelect(sel){
+ const btn=document.querySelector('.custom-select[data-for-select="'+sel.id+'"]');
+ if(!btn)return;
+ const opt=sel.options[sel.selectedIndex];
+ btn.textContent=opt?(opt.textContent||opt.value):'Pilih opsi';
+ btn.disabled=sel.disabled;
+}
+function openSelectPopup(sel){
+ activeCustomSelect=sel;
+ document.getElementById('selectPopupTitle').textContent=sel.closest('.field')?.querySelector('label')?.textContent||'Pilih opsi';
+ const box=document.getElementById('selectPopupOptions');box.innerHTML='';
+ Array.from(sel.options).forEach(opt=>{
+  if(opt.disabled)return;
+  const b=document.createElement('button');b.type='button';b.className='select-option'+(opt.value===sel.value?' selected':'');
+  const label=document.createElement('span');label.textContent=opt.textContent||opt.value;b.appendChild(label);
+  if(opt.value===sel.value){const c=document.createElement('span');c.className='check';c.textContent='✓';b.appendChild(c)}
+  b.addEventListener('click',()=>{sel.value=opt.value;sel.dispatchEvent(new Event('change',{bubbles:true}));syncCustomSelect(sel);closeSelectPopup()});
+  box.appendChild(b);
+ });
+ document.getElementById('selectPopup').classList.add('show');
+}
+function closeSelectPopup(){document.getElementById('selectPopup').classList.remove('show');activeCustomSelect=null}
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSelectPopup()});
+function syncAllCustomSelects(){document.querySelectorAll('select').forEach(syncCustomSelect)}
+function resetAllInputs(){
+ if(!confirm('Reset semua pengisian Kalkulator, Breakdown, dan Generator? Database kendaraan, harga referensi, dan riwayat transaksi TIDAK akan dihapus.'))return;
+ const set=(id,v)=>{const e=document.getElementById(id);if(e)e.value=v};
+ ['gross','tare','bales','deduct','boccInput','bmixInput'].forEach(id=>set(id,''));
+ set('material','OCC Press (Kontrak)');set('plateLookup','');set('method','pct');
+ set('breakdownMode','kg');window._previousBreakdownMode='kg';
+ ['ship','fuel','staff'].forEach(id=>set(id,'0'));
+ localStorage.setItem('sp_operating_costs',JSON.stringify({ship:0,fuel:0,staff:0}));
+ const defaults={occ:{Target:6.4,Max:40,Min:11,Var:4},mix:{Target:5.45,Max:100,Min:30,Var:3}};
+ for(const kind of ['occ','mix']){
+  for(const [k,v] of Object.entries(defaults[kind]))set(kind+k,v);
+  if(typeof generatorLast!=='undefined')generatorLast[kind]=null;
+  const points=document.getElementById(kind+'Points');if(points)points.innerHTML='';
+  ['Sum','Avg','Result'].forEach(k=>{const el=document.getElementById(kind+k);if(el)el.textContent='—'});
+  const st=document.getElementById(kind+'GenStatus');if(st)st.textContent='Siap digunakan';
+ }
+ const deductLabel=document.getElementById('deductLabel');if(deductLabel)deductLabel.textContent='Nilai potongan (%)';
+ const status=document.getElementById('status');if(status)status.textContent='Semua input telah direset';
+ ['net','price','std','accepted','cutkg','cutbale','cutpct','cutrp','payment','effective'].forEach(id=>{const el=document.getElementById(id);if(el)el.textContent='—'});
+ if(typeof last!=='undefined')last={};
+ if(typeof renderPlateOptions==='function')renderPlateOptions();
+ if(typeof calculate==='function')calculate();
+ if(typeof breakdown==='function')breakdown();
+ syncAllCustomSelects();
+ window.scrollTo(0,0);
+ alert('Selesai. Semua pengisian telah direset. Database referensi, harga, dan riwayat tetap tersimpan.');
+}
+function openMenuPopup(page,icon,title,description){
+ popupTargetPage=page;
+ document.getElementById("popupIcon").textContent=icon;
+ document.getElementById("popupTitle").textContent=title;
+ document.getElementById("popupDesc").textContent=description;
+ document.getElementById("menuPopup").classList.add("show");
+}
+function closeMenuPopup(){document.getElementById("menuPopup").classList.remove("show")}
+function launchMenuPopup(){const p=popupTargetPage;closeMenuPopup();go(p)}
+document.addEventListener("keydown",e=>{if(e.key==="Escape")closeMenuPopup()});
+
+const defaultPrices={'OCC Pabrik':2600,'MIX Pabrik':1800,'OCC Press':3100,'OCC Press (Kontrak)':3300,'OCC Luar Pulau':3200,'OCC Luar Pulau (Kontrak)':3350};
+const defaultMarketPrices={'OCC Pabrik':2900,'MIX Pabrik':1800};
+const excelReferenceSeed=[{"plate":"AD9087AH","type":"OCC Press","tare":10800,"source":"Excel"},{"plate":"AE8067UQ","type":"OCC Press","tare":11100,"source":"Excel"},{"plate":"AE8082UQ","type":"OCC Press","tare":11200,"source":"Excel"},{"plate":"B9303AM","type":"OCC Press","tare":12000,"source":"Excel"},{"plate":"B9342UZ","type":"OCC Press","tare":9800,"source":"Excel"},{"plate":"D8075OD","type":"OCC Press","tare":9900,"source":"Excel"},{"plate":"D9608AE","type":"OCC Press","tare":11000,"source":"Excel"},{"plate":"H8285KG","type":"OCC Press","tare":10400,"source":"Excel"},{"plate":"H8351OF","type":"OCC Press","tare":23000,"source":"Excel"},{"plate":"K8078OD","type":"OCC Press","tare":10300,"source":"Excel"},{"plate":"K8346CT","type":"OCC Press","tare":10000,"source":"Excel"},{"plate":"K8445OB","type":"OCC Press","tare":11300,"source":"Excel"},{"plate":"K8614OA","type":"OCC Press","tare":9900,"source":"Excel"},{"plate":"K8697AT","type":"OCC Press","tare":9900,"source":"Excel"},{"plate":"KT8047LG","type":"OCC Press","tare":10300,"source":"Excel"},{"plate":"L8154C","type":"OCC Press","tare":9600,"source":"Excel"},{"plate":"L8539UJ'","type":"OCC Press","tare":10700,"source":"Excel"},{"plate":"L8916UU","type":"OCC Press","tare":10100,"source":"Excel"},{"plate":"L9839UL","type":"OCC Press","tare":10400,"source":"Excel"},{"plate":"N8078UG","type":"OCC Press","tare":9900,"source":"Excel"},{"plate":"N8413UW''","type":"OCC Press","tare":10300,"source":"Excel"},{"plate":"N8469UW","type":"OCC Press","tare":12300,"source":"Excel"},{"plate":"N8524UT","type":"OCC Press","tare":8500,"source":"Excel"},{"plate":"N8577UR","type":"OCC Press","tare":11500,"source":"Excel"},{"plate":"N8946UI","type":"OCC Press","tare":9800,"source":"Excel"},{"plate":"P8515UE","type":"OCC Press","tare":7200,"source":"Excel"},{"plate":"P8615UW","type":"OCC Press","tare":8300,"source":"Excel"},{"plate":"P8615UW'","type":"OCC Press","tare":8300,"source":"Excel"},{"plate":"S8291UJ","type":"OCC Press","tare":8700,"source":"Excel"},{"plate":"S8291UJ'","type":"OCC Press","tare":8700,"source":"Excel"},{"plate":"S8332UJ","type":"OCC Press","tare":10200,"source":"Excel"},{"plate":"S8334UN","type":"OCC Press","tare":10800,"source":"Excel"},{"plate":"S8357WR","type":"OCC Press","tare":8400,"source":"Excel"},{"plate":"S8692US","type":"OCC Press","tare":6800,"source":"Excel"},{"plate":"S9016UQ","type":"OCC Press","tare":5100,"source":"Excel"},{"plate":"S9344ND","type":"OCC Press","tare":2800,"source":"Excel"},{"plate":"S9758NF","type":"OCC Press","tare":5900,"source":"Excel"},{"plate":"W8048UN","type":"OCC Press","tare":10000,"source":"Excel"},{"plate":"W8216UR","type":"OCC Press","tare":10000,"source":"Excel"},{"plate":"W8357WR","type":"OCC Press","tare":8400,"source":"Excel"},{"plate":"W8746DO'","type":"OCC Press","tare":10000,"source":"Excel"},{"plate":"W8773UK","type":"OCC Press","tare":6000,"source":"Excel"},{"plate":"W9101UQ","type":"OCC Press","tare":3200,"source":"Excel"},{"plate":"W9883UC","type":"OCC Press","tare":10400,"source":"Excel"},{"plate":"Z9054HA","type":"OCC Press","tare":11200,"source":"Excel"},{"plate":"Z9686TB","type":"OCC Press","tare":9700,"source":"Excel"},{"plate":"AE8114GA","type":"OCC Pabrik","tare":1100,"source":"Excel"},{"plate":"AG8935PG","type":"OCC Pabrik","tare":3300,"source":"Excel"},{"plate":"AG8935PS","type":"OCC Pabrik","tare":3300,"source":"Excel"},{"plate":"AG9678UE","type":"OCC Pabrik","tare":3200,"source":"Excel"},{"plate":"L8098AY","type":"OCC Pabrik","tare":1200,"source":"Excel"},{"plate":"L8134XZ'","type":"OCC Pabrik","tare":3500,"source":"Excel"},{"plate":"L8257AAA","type":"OCC Pabrik","tare":1000,"source":"Excel"},{"plate":"L8434XZ'","type":"OCC Pabrik","tare":3500,"source":"Excel"},{"plate":"L8468NH","type":"OCC Pabrik","tare":3600,"source":"Excel"},{"plate":"L8823VE","type":"OCC Pabrik","tare":3400,"source":"Excel"},{"plate":"L8857UB","type":"OCC Pabrik","tare":2900,"source":"Excel"},{"plate":"L8857UB'","type":"OCC Pabrik","tare":2900,"source":"Excel"},{"plate":"L8905BS","type":"OCC Pabrik","tare":1000,"source":"Excel"},{"plate":"L8953NG","type":"OCC Pabrik","tare":1100,"source":"Excel"},{"plate":"L9031CA","type":"OCC Pabrik","tare":1100,"source":"Excel"},{"plate":"L9703AY","type":"OCC Pabrik","tare":1300,"source":"Excel"},{"plate":"L9805BS","type":"OCC Pabrik","tare":900,"source":"Excel"},{"plate":"L9824VZ","type":"OCC Pabrik","tare":3000,"source":"Excel"},{"plate":"M8105UB","type":"OCC Pabrik","tare":6900,"source":"Excel"},{"plate":"M8188UN","type":"OCC Pabrik","tare":3400,"source":"Excel"},{"plate":"N8198TT","type":"OCC Pabrik","tare":1400,"source":"Excel"},{"plate":"N8507TO","type":"OCC Pabrik","tare":3000,"source":"Excel"},{"plate":"N8821UQ","type":"OCC Pabrik","tare":3100,"source":"Excel"},{"plate":"N8871UG","type":"OCC Pabrik","tare":2700,"source":"Excel"},{"plate":"S8950R'","type":"OCC Pabrik","tare":3000,"source":"Excel"},{"plate":"W8177DO","type":"OCC Pabrik","tare":3100,"source":"Excel"},{"plate":"W8244EB","type":"OCC Pabrik","tare":3400,"source":"Excel"},{"plate":"W8318DO","type":"OCC Pabrik","tare":1100,"source":"Excel"},{"plate":"W8354QC'","type":"OCC Pabrik","tare":1100,"source":"Excel"},{"plate":"W8403DW","type":"OCC Pabrik","tare":3300,"source":"Excel"},{"plate":"W8527QA","type":"OCC Pabrik","tare":1000,"source":"Excel"},{"plate":"W8634QH","type":"OCC Pabrik","tare":3200,"source":"Excel"},{"plate":"W8650QB","type":"OCC Pabrik","tare":1000,"source":"Excel"},{"plate":"W8651PB","type":"OCC Pabrik","tare":1100,"source":"Excel"},{"plate":"W8651QB","type":"OCC Pabrik","tare":1100,"source":"Excel"},{"plate":"W8651QB'","type":"OCC Pabrik","tare":1100,"source":"Excel"},{"plate":"W8684PS","type":"OCC Pabrik","tare":3500,"source":"Excel"},{"plate":"W8754QC","type":"OCC Pabrik","tare":3700,"source":"Excel"},{"plate":"W9424K","type":"OCC Pabrik","tare":3200,"source":"Excel"},{"plate":"W9844PD","type":"OCC Pabrik","tare":1100,"source":"Excel"},{"plate":"AD8574IB","type":"MIX Pabrik","tare":1100,"source":"Excel"},{"plate":"AE8740KC","type":"MIX Pabrik","tare":1100,"source":"Excel"},{"plate":"AE8805NG","type":"MIX Pabrik","tare":1100,"source":"Excel"},{"plate":"AG8144UF","type":"MIX Pabrik","tare":3500,"source":"Excel"},{"plate":"AG8652YM","type":"MIX Pabrik","tare":3700,"source":"Excel"},{"plate":"AG8852YM","type":"MIX Pabrik","tare":3600,"source":"Excel"},{"plate":"B9309FEV","type":"MIX Pabrik","tare":11000,"source":"Excel"},{"plate":"D9295AF","type":"MIX Pabrik","tare":11000,"source":"Excel"},{"plate":"DK8073HD","type":"MIX Pabrik","tare":7600,"source":"Excel"},{"plate":"F8425AY","type":"MIX Pabrik","tare":1300,"source":"Excel"},{"plate":"K8817OD","type":"MIX Pabrik","tare":8200,"source":"Excel"},{"plate":"K9074CS","type":"MIX Pabrik","tare":13400,"source":"Excel"},{"plate":"KH8236FC","type":"MIX Pabrik","tare":8200,"source":"Excel"},{"plate":"L1286RK","type":"MIX Pabrik","tare":1000,"source":"Excel"},{"plate":"L8017UDD","type":"MIX Pabrik","tare":7000,"source":"Excel"},{"plate":"L8020CO","type":"MIX Pabrik","tare":3200,"source":"Excel"},{"plate":"L8098AY","type":"MIX Pabrik","tare":1100,"source":"Excel"},{"plate":"L8134BR","type":"MIX Pabrik","tare":6900,"source":"Excel"},{"plate":"L8143XS","type":"MIX Pabrik","tare":2400,"source":"Excel"},{"plate":"L8257AAA","type":"MIX Pabrik","tare":1000,"source":"Excel"},{"plate":"L8345NH","type":"MIX Pabrik","tare":3600,"source":"Excel"},{"plate":"L8481NE","type":"MIX Pabrik","tare":1400,"source":"Excel"},{"plate":"L8493VR","type":"MIX Pabrik","tare":1100,"source":"Excel"},{"plate":"L8548ND","type":"MIX Pabrik","tare":1100,"source":"Excel"},{"plate":"L8619GF","type":"MIX Pabrik","tare":1200,"source":"Excel"},{"plate":"L8628VE","type":"MIX Pabrik","tare":1000,"source":"Excel"},{"plate":"L8675ND","type":"MIX Pabrik","tare":1000,"source":"Excel"},{"plate":"L8707VH","type":"MIX Pabrik","tare":3400,"source":"Excel"},{"plate":"L8752AK","type":"MIX Pabrik","tare":1500,"source":"Excel"},{"plate":"L8823VE","type":"MIX Pabrik","tare":4300,"source":"Excel"},{"plate":"L8897GC","type":"MIX Pabrik","tare":1200,"source":"Excel"},{"plate":"L8912NG","type":"MIX Pabrik","tare":3800,"source":"Excel"},{"plate":"L8972UUC","type":"MIX Pabrik","tare":3200,"source":"Excel"},{"plate":"L9023UV","type":"MIX Pabrik","tare":3600,"source":"Excel"},{"plate":"L9031CA","type":"MIX Pabrik","tare":1100,"source":"Excel"},{"plate":"L9116CK","type":"MIX Pabrik","tare":1400,"source":"Excel"},{"plate":"L9227GL","type":"MIX Pabrik","tare":1100,"source":"Excel"},{"plate":"L9372VY","type":"MIX Pabrik","tare":3200,"source":"Excel"},{"plate":"L9410AS","type":"MIX Pabrik","tare":1200,"source":"Excel"},{"plate":"L9516BN","type":"MIX Pabrik","tare":1200,"source":"Excel"},{"plate":"L9547BD","type":"MIX Pabrik","tare":1100,"source":"Excel"},{"plate":"L9845BI","type":"MIX Pabrik","tare":3500,"source":"Excel"},{"plate":"L9894BN","type":"MIX Pabrik","tare":1200,"source":"Excel"},{"plate":"M8409UP","type":"MIX Pabrik","tare":3600,"source":"Excel"},{"plate":"M8850UV","type":"MIX Pabrik","tare":3300,"source":"Excel"},{"plate":"M8962XE","type":"MIX Pabrik","tare":3600,"source":"Excel"},{"plate":"N8198TT","type":"MIX Pabrik","tare":1200,"source":"Excel"},{"plate":"N8339WD","type":"MIX Pabrik","tare":1000,"source":"Excel"},{"plate":"N8485UV","type":"MIX Pabrik","tare":6000,"source":"Excel"},{"plate":"N8802UC","type":"MIX Pabrik","tare":11100,"source":"Excel"},{"plate":"N8901WY","type":"MIX Pabrik","tare":1100,"source":"Excel"},{"plate":"P8173UV","type":"MIX Pabrik","tare":5800,"source":"Excel"},{"plate":"P8595VO","type":"MIX Pabrik","tare":8200,"source":"Excel"},{"plate":"P9484QB","type":"MIX Pabrik","tare":6700,"source":"Excel"},{"plate":"S8199WA","type":"MIX Pabrik","tare":900,"source":"Excel"},{"plate":"S9536UA","type":"MIX Pabrik","tare":3300,"source":"Excel"},{"plate":"S9539UQ","type":"MIX Pabrik","tare":3000,"source":"Excel"},{"plate":"S9539UQ'","type":"MIX Pabrik","tare":3000,"source":"Excel"},{"plate":"S9735UK","type":"MIX Pabrik","tare":3600,"source":"Excel"},{"plate":"W8059YC","type":"MIX Pabrik","tare":3300,"source":"Excel"},{"plate":"W8126PC","type":"MIX Pabrik","tare":1100,"source":"Excel"},{"plate":"W8211XE","type":"MIX Pabrik","tare":1100,"source":"Excel"},{"plate":"W8244EB","type":"MIX Pabrik","tare":3400,"source":"Excel"},{"plate":"W8273DN","type":"MIX Pabrik","tare":3500,"source":"Excel"},{"plate":"W8385DO","type":"MIX Pabrik","tare":1000,"source":"Excel"},{"plate":"W8454ED","type":"MIX Pabrik","tare":1100,"source":"Excel"},{"plate":"W8458NU","type":"MIX Pabrik","tare":1100,"source":"Excel"},{"plate":"W8497PA","type":"MIX Pabrik","tare":1100,"source":"Excel"},{"plate":"W8505PW","type":"MIX Pabrik","tare":1100,"source":"Excel"},{"plate":"W8587QG","type":"MIX Pabrik","tare":1200,"source":"Excel"},{"plate":"W8901WY","type":"MIX Pabrik","tare":1100,"source":"Excel"},{"plate":"W9260NH","type":"MIX Pabrik","tare":1100,"source":"Excel"},{"plate":"W9863ND","type":"MIX Pabrik","tare":3500,"source":"Excel"},{"plate":"AE8692KI","type":"OCC Luar Pulau","tare":6400,"source":"Excel"},{"plate":"AG8070US","type":"OCC Luar Pulau","tare":10100,"source":"Excel"},{"plate":"AG8115FA","type":"OCC Luar Pulau","tare":13400,"source":"Excel"},{"plate":"B9055UYU","type":"OCC Luar Pulau","tare":8100,"source":"Excel"},{"plate":"B9172TX","type":"OCC Luar Pulau","tare":14000,"source":"Excel"},{"plate":"B9175RX","type":"OCC Luar Pulau","tare":11000,"source":"Excel"},{"plate":"B9308MI","type":"OCC Luar Pulau","tare":11100,"source":"Excel"},{"plate":"B9356UUC","type":"OCC Luar Pulau","tare":14700,"source":"Excel"},{"plate":"B9356UVV","type":"OCC Luar Pulau","tare":14600,"source":"Excel"},{"plate":"B9488UBI","type":"OCC Luar Pulau","tare":11700,"source":"Excel"},{"plate":"B9821SYL","type":"OCC Luar Pulau","tare":10600,"source":"Excel"},{"plate":"B9837YM","type":"OCC Luar Pulau","tare":10600,"source":"Excel"},{"plate":"B9974HB","type":"OCC Luar Pulau","tare":14000,"source":"Excel"},{"plate":"BE8046FS","type":"OCC Luar Pulau","tare":8200,"source":"Excel"},{"plate":"BE8631CG","type":"OCC Luar Pulau","tare":8200,"source":"Excel"},{"plate":"BM8536LF","type":"OCC Luar Pulau","tare":8200,"source":"Excel"},{"plate":"D8519DI","type":"OCC Luar Pulau","tare":10800,"source":"Excel"},{"plate":"DA8035TAI","type":"OCC Luar Pulau","tare":9000,"source":"Excel"},{"plate":"DA8120TAI","type":"OCC Luar Pulau","tare":8800,"source":"Excel"},{"plate":"DA8448BX","type":"OCC Luar Pulau","tare":9400,"source":"Excel"},{"plate":"DA8579BV","type":"OCC Luar Pulau","tare":8200,"source":"Excel"},{"plate":"DA8582TAH","type":"OCC Luar Pulau","tare":10600,"source":"Excel"},{"plate":"DA8646CP","type":"OCC Luar Pulau","tare":8200,"source":"Excel"},{"plate":"DA8716CI","type":"OCC Luar Pulau","tare":8100,"source":"Excel"},{"plate":"DD8513SL","type":"OCC Luar Pulau","tare":8200,"source":"Excel"},{"plate":"DK8202AX","type":"OCC Luar Pulau","tare":9000,"source":"Excel"},{"plate":"DK8278FS","type":"OCC Luar Pulau","tare":3300,"source":"Excel"},{"plate":"DK83222WQ","type":"OCC Luar Pulau","tare":8800,"source":"Excel"},{"plate":"DK8322WQ","type":"OCC Luar Pulau","tare":8800,"source":"Excel"},{"plate":"DK8377BJ","type":"OCC Luar Pulau","tare":8000,"source":"Excel"},{"plate":"DK8841WR","type":"OCC Luar Pulau","tare":7500,"source":"Excel"},{"plate":"DK8928BS","type":"OCC Luar Pulau","tare":7300,"source":"Excel"},{"plate":"DR8205AN","type":"OCC Luar Pulau","tare":8800,"source":"Excel"},{"plate":"DR8537AB","type":"OCC Luar Pulau","tare":9100,"source":"Excel"},{"plate":"DR8638AD","type":"OCC Luar Pulau","tare":7900,"source":"Excel"},{"plate":"DR8653AJ","type":"OCC Luar Pulau","tare":9000,"source":"Excel"},{"plate":"DR8674AD","type":"OCC Luar Pulau","tare":10400,"source":"Excel"},{"plate":"DR8685AJ","type":"OCC Luar Pulau","tare":9400,"source":"Excel"},{"plate":"DR8722AG","type":"OCC Luar Pulau","tare":10600,"source":"Excel"},{"plate":"DR8736AI","type":"OCC Luar Pulau","tare":8800,"source":"Excel"},{"plate":"DR8755AJ","type":"OCC Luar Pulau","tare":10000,"source":"Excel"},{"plate":"DR8756AI","type":"OCC Luar Pulau","tare":10400,"source":"Excel"},{"plate":"DR8791AF","type":"OCC Luar Pulau","tare":10800,"source":"Excel"},{"plate":"DR8806AH","type":"OCC Luar Pulau","tare":19000,"source":"Excel"},{"plate":"DR8854AI","type":"OCC Luar Pulau","tare":10000,"source":"Excel"},{"plate":"DR8889AI","type":"OCC Luar Pulau","tare":15000,"source":"Excel"},{"plate":"DR8949AC","type":"OCC Luar Pulau","tare":8800,"source":"Excel"},{"plate":"DR8976AF'","type":"OCC Luar Pulau","tare":10600,"source":"Excel"},{"plate":"E9312C","type":"OCC Luar Pulau","tare":11800,"source":"Excel"},{"plate":"EA8577M","type":"OCC Luar Pulau","tare":9600,"source":"Excel"},{"plate":"EA8597SC","type":"OCC Luar Pulau","tare":8600,"source":"Excel"},{"plate":"EA8630M","type":"OCC Luar Pulau","tare":9400,"source":"Excel"},{"plate":"H8397AF","type":"OCC Luar Pulau","tare":32400,"source":"Excel"},{"plate":"H9874HQ","type":"OCC Luar Pulau","tare":8800,"source":"Excel"},{"plate":"K8779NE","type":"OCC Luar Pulau","tare":9500,"source":"Excel"},{"plate":"K9637JP","type":"OCC Luar Pulau","tare":3600,"source":"Excel"},{"plate":"K9672MS","type":"OCC Luar Pulau","tare":8000,"source":"Excel"},{"plate":"KH8056AN","type":"OCC Luar Pulau","tare":10700,"source":"Excel"},{"plate":"KH8063AN","type":"OCC Luar Pulau","tare":28500,"source":"Excel"},{"plate":"KH8257AM","type":"OCC Luar Pulau","tare":10100,"source":"Excel"},{"plate":"KH8261AN","type":"OCC Luar Pulau","tare":10100,"source":"Excel"},{"plate":"KH8286AN","type":"OCC Luar Pulau","tare":10400,"source":"Excel"},{"plate":"KH8416GB","type":"OCC Luar Pulau","tare":8600,"source":"Excel"},{"plate":"KT8543BF","type":"OCC Luar Pulau","tare":9800,"source":"Excel"},{"plate":"KT8568AD","type":"OCC Luar Pulau","tare":9900,"source":"Excel"},{"plate":"L8076UCE","type":"OCC Luar Pulau","tare":17300,"source":"Excel"},{"plate":"L8077HB","type":"OCC Luar Pulau","tare":14400,"source":"Excel"},{"plate":"L8182UDD","type":"OCC Luar Pulau","tare":15400,"source":"Excel"},{"plate":"L8296VR","type":"OCC Luar Pulau","tare":11200,"source":"Excel"},{"plate":"L8312UDC","type":"OCC Luar Pulau","tare":9700,"source":"Excel"},{"plate":"L8368UJ","type":"OCC Luar Pulau","tare":11300,"source":"Excel"},{"plate":"L8434WI","type":"OCC Luar Pulau","tare":7900,"source":"Excel"},{"plate":"L8454UAD","type":"OCC Luar Pulau","tare":11200,"source":"Excel"},{"plate":"L8469UCE","type":"OCC Luar Pulau","tare":8500,"source":"Excel"},{"plate":"L8496UCE","type":"OCC Luar Pulau","tare":8600,"source":"Excel"},{"plate":"L8500UF","type":"OCC Luar Pulau","tare":13500,"source":"Excel"},{"plate":"L8538UH","type":"OCC Luar Pulau","tare":14600,"source":"Excel"},{"plate":"L8604BT","type":"OCC Luar Pulau","tare":14100,"source":"Excel"},{"plate":"L8749UF","type":"OCC Luar Pulau","tare":10300,"source":"Excel"},{"plate":"L8853UCD","type":"OCC Luar Pulau","tare":14900,"source":"Excel"},{"plate":"L8863UUF","type":"OCC Luar Pulau","tare":13800,"source":"Excel"},{"plate":"L8906GC","type":"OCC Luar Pulau","tare":4100,"source":"Excel"},{"plate":"L8936UDE","type":"OCC Luar Pulau","tare":14100,"source":"Excel"},{"plate":"L9014UN","type":"OCC Luar Pulau","tare":15900,"source":"Excel"},{"plate":"L9102UW","type":"OCC Luar Pulau","tare":29000,"source":"Excel"},{"plate":"L9113UY","type":"OCC Luar Pulau","tare":14100,"source":"Excel"},{"plate":"L9371UA","type":"OCC Luar Pulau","tare":16800,"source":"Excel"},{"plate":"L9575UY","type":"OCC Luar Pulau","tare":16200,"source":"Excel"},{"plate":"L9631UK","type":"OCC Luar Pulau","tare":12400,"source":"Excel"},{"plate":"L9644UQ","type":"OCC Luar Pulau","tare":15500,"source":"Excel"},{"plate":"L9694UT","type":"OCC Luar Pulau","tare":13900,"source":"Excel"},{"plate":"L9782UO","type":"OCC Luar Pulau","tare":10900,"source":"Excel"},{"plate":"M8089UA","type":"OCC Luar Pulau","tare":6500,"source":"Excel"},{"plate":"N8322TS","type":"OCC Luar Pulau","tare":6600,"source":"Excel"},{"plate":"N8539UY","type":"OCC Luar Pulau","tare":10700,"source":"Excel"},{"plate":"N89585RK","type":"OCC Luar Pulau","tare":7400,"source":"Excel"},{"plate":"N9436UZ","type":"OCC Luar Pulau","tare":7300,"source":"Excel"},{"plate":"N9657UA","type":"OCC Luar Pulau","tare":4400,"source":"Excel"},{"plate":"P8027UZ","type":"OCC Luar Pulau","tare":8800,"source":"Excel"},{"plate":"P8847GJ","type":"OCC Luar Pulau","tare":7600,"source":"Excel"},{"plate":"S8268UR","type":"OCC Luar Pulau","tare":7700,"source":"Excel"},{"plate":"S8503UU","type":"OCC Luar Pulau","tare":10000,"source":"Excel"},{"plate":"S8537UK","type":"OCC Luar Pulau","tare":3300,"source":"Excel"},{"plate":"S8597US","type":"OCC Luar Pulau","tare":9000,"source":"Excel"},{"plate":"S8690J","type":"OCC Luar Pulau","tare":3300,"source":"Excel"},{"plate":"S9325UR","type":"OCC Luar Pulau","tare":9800,"source":"Excel"},{"plate":"S9496NF","type":"OCC Luar Pulau","tare":8200,"source":"Excel"},{"plate":"W8611EB'","type":"OCC Luar Pulau","tare":7100,"source":"Excel"},{"plate":"W8730PS","type":"OCC Luar Pulau","tare":9100,"source":"Excel"},{"plate":"W9436US","type":"OCC Luar Pulau","tare":14800,"source":"Excel"},{"plate":"W9523C","type":"OCC Luar Pulau","tare":1100,"source":"Excel"},{"plate":"Z9203HA","type":"OCC Luar Pulau","tare":9600,"source":"Excel"}];
+let prices=JSON.parse(localStorage.getItem('sp_prices')||'null')||{...defaultPrices};
+let marketPrices=JSON.parse(localStorage.getItem('sp_market_prices')||'null')||{...defaultMarketPrices};
+let vehicles=JSON.parse(localStorage.getItem('sp_vehicles')||'[]');
+let vehicleDisplayLimit=50;
+function importExcelReferencesOnce(){if(localStorage.getItem('sp_ref_import_v1'))return;let keys=new Set(vehicles.map(v=>String(v.type)+'|'+String(v.plate).replace(/[^A-Z0-9]/g,'').toUpperCase()));let added=0;for(const v of excelReferenceSeed){let key=v.type+'|'+v.plate.replace(/[^A-Z0-9]/g,'').toUpperCase();if(!keys.has(key)){vehicles.push(v);keys.add(key);added++}}localStorage.setItem('sp_vehicles',JSON.stringify(vehicles));localStorage.setItem('sp_market_prices',JSON.stringify(marketPrices));localStorage.setItem('sp_ref_import_v1','done');localStorage.setItem('sp_ref_import_added',String(added));}
+importExcelReferencesOnce();
+function normalizedPlate(v){return String(v?.plate||'').toUpperCase().replace(/[^A-Z0-9]/g,'')}
+function uniqueVehiclePlateCount(){return new Set(vehicles.map(normalizedPlate).filter(Boolean)).size}
+function updateVehicleCountLabels(){const count=uniqueVehiclePlateCount();const label=count+' plat unik';const home=document.getElementById('homeVehicleCount');const foot=document.getElementById('footerVehicleCount');if(home)home.textContent=label;if(foot)foot.textContent=label}
+const fmt=(n,d=2)=>Number.isFinite(n)?new Intl.NumberFormat('id-ID',{maximumFractionDigits:d,minimumFractionDigits:0}).format(n):'—';const rp=n=>Number.isFinite(n)?'Rp '+fmt(n,0):'—';const val=id=>Number(document.getElementById(id).value);let last={};
+function go(id){
+ const target=document.getElementById(id);
+ if(!target){console.warn('Menu tidak ditemukan:',id);return false;}
+ closeSelectPopup();
+ closeMenuPopup();
+ document.querySelectorAll('.page').forEach(x=>{x.classList.toggle('active',x.id===id);x.setAttribute('aria-hidden',String(x.id!==id));});
+ document.querySelectorAll('.nav button[data-page]').forEach(x=>x.classList.toggle('active',x.dataset.page===id));
+ const nav=document.querySelector('.nav');if(nav){nav.style.display='flex';nav.style.visibility='visible';}
+ window.scrollTo({top:0,left:0,behavior:'auto'});
+ if(id==='history'&&typeof renderHistory==='function')renderHistory();
+ if(id==='refs'){if(typeof renderVehicles==='function')renderVehicles();if(typeof renderPrices==='function')renderPrices();if(typeof renderMarketPrices==='function')renderMarketPrices();}
+ if(id==='breakdown'&&typeof breakdown==='function')breakdown();
+ if(id==='calc'&&typeof calculate==='function')calculate();
+ return true;
+}
+function methodChange(){const m=document.getElementById('method').value;document.getElementById('deductLabel').textContent=m==='pct'?'Nilai potongan (%)':m==='bale'?'Standar berat (kg/bal)':'Harga efektif aktual (Rp/kg)';document.getElementById('deduct').value=m==='pct'?16.4:m==='bale'?400:2750}
+function calculate(){let gross=val('gross'),tare=val('tare'),bales=val('bales'),d=val('deduct'),m=document.getElementById('method').value,material=document.getElementById('material').value,price=prices[material],net=gross-tare;let status='OK',std=0,accepted=0,cut=0;if(!(gross>0&&tare>=0&&gross>tare&&bales>0)){status='Periksa berat kotor, tara, dan jumlah bal'}else if(m==='pct'){if(d<0||d>100)status='Potongan % harus 0–100';else{std=net*(1-d/100)/bales;accepted=std*bales;cut=net-accepted}}else if(m==='bale'){if(d<=0||d>net/bales)status='Standar kg/bal tidak valid';else{std=d;accepted=bales*std;cut=net-accepted}}else{if(d<=0||d>=price)status='Harga aktual harus > 0 dan di bawah harga master';else{std=net*d/price/bales;accepted=std*bales;cut=net-accepted}}if(status!=='OK'){last={};document.getElementById('status').textContent=status;['net','price','std','accepted','cutkg','cutbale','cutpct','cutrp','payment','effective','opkg','optotal','netmargin','nettotal'].forEach(id=>document.getElementById(id).textContent='—');breakdown();return}
+let pct=cut/net*100,cutrp=cut*price,payment=accepted*price,effective=payment/net,opkg=val('ship')+val('fuel')+val('staff'),optotal=opkg*net,margin=effective-price*0 /* display actual less op cost and theoretical breakdown is separate */;let after=effective-opkg;last={gross,tare,bales,material,method:m,deduct:d,net,price,std,accepted,cut,pct,cutrp,payment,effective,opkg,optotal,after,nettotal:after*net};document.getElementById('status').textContent='Status: OK';const out={net:fmt(net)+' kg',price:rp(price),std:fmt(std)+' kg',accepted:fmt(accepted)+' kg',cutkg:fmt(cut)+' kg',cutbale:fmt(cut/bales)+' kg',cutpct:fmt(pct)+' %',cutrp:rp(cutrp),payment:rp(payment),effective:rp(effective),opkg:rp(opkg),optotal:rp(optotal),netmargin:rp(after),nettotal:rp(after*net)};Object.keys(out).forEach(k=>document.getElementById(k).textContent=out[k]);breakdown();}
+window._previousBreakdownMode=document.getElementById('breakdownMode')?.value||'kg';
+function changeBreakdownMode(){
+ const mode=document.getElementById('breakdownMode')?.value||'kg';
+ const n=Number(last.net)||0;
+ ['boccInput','bmixInput'].forEach(id=>{
+  const input=document.getElementById(id);
+  if(!input)return;
+  const raw=input.value.trim();
+  if(raw===''){input.value='';return;}
+  const currentKg=(window._previousBreakdownMode||'kg')==='pct'&&n>0?n*(Number(raw)||0)/100:(Number(raw)||0);
+  input.value=mode==='pct'?(n>0?(currentKg/n*100).toFixed(4):''):(currentKg.toFixed(2));
+ });
+ window._previousBreakdownMode=mode;
+ breakdown();
+}
+function breakdown(){
+ let n=Number(last.net)||0;
+ let mode=document.getElementById('breakdownMode')?.value||'kg';
+ document.getElementById('occInputLabel').textContent=mode==='pct'?'Persentase OCC (%)':'Berat OCC (kg)';
+ document.getElementById('mixInputLabel').textContent=mode==='pct'?'Persentase MIX (%)':'Berat MIX (kg)';
+ document.getElementById('bnet').value=n>0?n:'';
+ if(!(n>0 && Number(last.effective)>0)){
+   ['pocc','pmix','actual'].forEach(id=>{const el=document.getElementById(id);if(el)el.value=''});
+   ['occactualkg','mixactualkg','occactualpct','mixactualpct','water','waterpct','totalbd','vocc','vmix','vtotal','theory','diff','diffsum','bdopkg','bdoptotal','theoryAfterCost','materialAfterCost','diffAfterCost','diffsumAfterCost','opkg','optotal','netmargin','nettotal'].forEach(id=>{const el=document.getElementById(id);if(el)el.textContent='—'});
+   const note=document.getElementById('breakdownStatus');if(note)note.textContent='Menunggu data transaksi dari Kalkulator.';
+   const diffCard=document.getElementById('diffCard');if(diffCard)diffCard.classList.remove('positive','negative');
+   const conclusion=document.getElementById('profitConclusion');if(conclusion)conclusion.classList.remove('seller','factory');
+   const headline=document.getElementById('conclusionHeadline');if(headline)headline.textContent='Menunggu data transaksi';
+   const detail=document.getElementById('conclusionDetail');if(detail)detail.textContent='Isi data Kalkulator terlebih dahulu agar analisis Breakdown dapat dihitung.';
+   return;
+ }
+ let oi=Number(document.getElementById('boccInput')?.value)||0,mi=Number(document.getElementById('bmixInput')?.value)||0;
+ let o=mode==='pct'?n*oi/100:oi,m=mode==='pct'?n*mi/100:mi;
+ let po=Number(prices['OCC Pabrik'])||0,pm=Number(prices['MIX Pabrik'])||0,a=Number(last.effective)||0;
+ document.getElementById('pocc').value=po;document.getElementById('pmix').value=pm;document.getElementById('actual').value=a?Number(a.toFixed(2)):'';
+ let w=n-o-m,total=o+m+w,vo=o*po,vm=m*pm,vt=vo+vm,theory=total>0?vt/total:NaN,diff=a-theory;
+ let opkg=(Number(document.getElementById('ship')?.value)||0)+(Number(document.getElementById('fuel')?.value)||0)+(Number(document.getElementById('staff')?.value)||0),optotal=opkg*n,theoryAfter=theory+opkg,materialAfter=vt-optotal,diffAfter=a-theoryAfter;
+ let out={occactualkg:fmt(o)+' kg',mixactualkg:fmt(m)+' kg',occactualpct:n>0?fmt(o/n*100)+' %':'—',mixactualpct:n>0?fmt(m/n*100)+' %':'—',water:fmt(w)+' kg',waterpct:n>0?fmt(w/n*100)+' %':'—',totalbd:fmt(total)+' kg',vocc:rp(vo),vmix:rp(vm),vtotal:rp(vt),theory:rp(theory),diff:rp(diff),diffsum:rp(diff*n),bdopkg:rp(opkg),bdoptotal:rp(optotal),theoryAfterCost:rp(theoryAfter),materialAfterCost:rp(materialAfter),diffAfterCost:rp(diffAfter),diffsumAfterCost:rp(diffAfter*n)};
+ Object.keys(out).forEach(k=>document.getElementById(k).textContent=out[k]);
+
+ // Warna selisih: positif = keuntungan penjual (merah), negatif = keuntungan pabrik (hijau).
+ const diffCard=document.getElementById('diffCard');
+ const diffValue=document.getElementById('diff');
+ const conclusion=document.getElementById('profitConclusion');
+ const headline=document.getElementById('conclusionHeadline');
+ const detail=document.getElementById('conclusionDetail');
+ const valid=Number.isFinite(n)&&n>0&&o>=0&&m>=0&&o+m<=n&&Number.isFinite(theory)&&Number.isFinite(a);
+ const finalDiff=diffAfter; // Selisih setelah biaya operasional menjadi dasar kesimpulan akhir.
+ if(diffCard){
+   diffCard.classList.remove('positive','negative');
+   if(valid && diff>0) diffCard.classList.add('positive');
+   else if(valid && diff<0) diffCard.classList.add('negative');
+ }
+ if(conclusion){
+   conclusion.classList.remove('seller','factory','neutral');
+   if(!valid){
+     conclusion.classList.add('neutral');
+     headline.textContent='Data belum valid';
+     detail.textContent='Periksa berat bersih, komposisi OCC dan MIX, serta harga referensi sebelum membaca kesimpulan.';
+   }else if(finalDiff>0){
+     conclusion.classList.add('seller');
+     headline.textContent='Keuntungan penjual';
+     detail.textContent='Selisih setelah biaya operasional bernilai positif '+rp(finalDiff)+'/kg. Harga aktual lebih tinggi daripada harga teoritis breakdown setelah biaya.';
+   }else if(finalDiff<0){
+     conclusion.classList.add('factory');
+     headline.textContent='Keuntungan pabrik';
+     detail.textContent='Selisih setelah biaya operasional bernilai negatif '+rp(Math.abs(finalDiff))+'/kg. Harga teoritis breakdown setelah biaya lebih tinggi daripada harga aktual.';
+   }else{
+     conclusion.classList.add('neutral');
+     headline.textContent='Impas (break-even)';
+     detail.textContent='Selisih setelah biaya operasional adalah Rp0/kg. Tidak ada kelebihan untuk penjual maupun pabrik.';
+   }
+ }
+ let note=document.getElementById('breakdownStatus');
+ if(note){note.textContent=(o<0||m<0||o+m>n)?'Periksa komposisi: total OCC + MIX tidak boleh melebihi berat bersih.':'Komposisi breakdown valid.';note.style.color=(o<0||m<0||o+m>n)?'#a53a32':'#28634d';}
+}
+function saveOperatingCosts(){localStorage.setItem('sp_operating_costs',JSON.stringify({ship:val('ship'),fuel:val('fuel'),staff:val('staff')}));}
+function loadOperatingCosts(){let x=JSON.parse(localStorage.getItem('sp_operating_costs')||'null');if(x){if(Number.isFinite(Number(x.ship)))document.getElementById('ship').value=x.ship;if(Number.isFinite(Number(x.fuel)))document.getElementById('fuel').value=x.fuel;if(Number.isFinite(Number(x.staff)))document.getElementById('staff').value=x.staff}}
+function saveHistory(){
+ if(!last.net){alert('Periksa input kalkulator terlebih dahulu.');return}
+ const breakdownSnapshot={
+  breakdownMode:document.getElementById('breakdownMode').value,occInput:val('boccInput'),
+  mixInput:val('bmixInput'),
+  occKg:document.getElementById('occactualkg').textContent,mixKg:document.getElementById('mixactualkg').textContent,
+  water:document.getElementById('water').textContent,theory:document.getElementById('theory').textContent,
+  difference:document.getElementById('diff').textContent,
+  differenceAfterCost:document.getElementById('diffAfterCost').textContent,
+  conclusion:document.getElementById('conclusionHeadline').textContent,
+  conclusionDetail:document.getElementById('conclusionDetail').textContent,
+  net:val('bnet'),breakdownMode:document.getElementById('breakdownMode').value,occInput:val('boccInput'),mixInput:val('bmixInput'),
+  priceOCC:val('pocc'),priceMIX:val('pmix'),effectiveActual:val('actual'),
+  occPct:document.getElementById('occactualpct').textContent,mixPct:document.getElementById('mixactualpct').textContent,waterPct:document.getElementById('waterpct').textContent,
+  totalBreakdown:document.getElementById('totalbd').textContent,valueOCC:document.getElementById('vocc').textContent,valueMIX:document.getElementById('vmix').textContent,totalMaterial:document.getElementById('vtotal').textContent,
+  diffTotal:document.getElementById('diffsum').textContent,operatingPerKg:document.getElementById('bdopkg').textContent,operatingTotal:document.getElementById('bdoptotal').textContent,
+  theoryAfterCost:document.getElementById('theoryAfterCost').textContent,materialAfterCost:document.getElementById('materialAfterCost').textContent,diffAfterCostTotal:document.getElementById('diffsumAfterCost').textContent
+ };
+ const record={id:(Date.now().toString(36)+Math.random().toString(36).slice(2,7)),savedAt:new Date().toISOString(),date:new Date().toLocaleString('id-ID'),...last,plate:document.getElementById('plateLookup').selectedOptions[0]?.textContent||'',breakdown:breakdownSnapshot,operatingCosts:{ship:val('ship'),fuel:val('fuel'),staff:val('staff')}};
+ let h=JSON.parse(localStorage.getItem('sp_history')||'[]');
+ h.unshift(record);localStorage.setItem('sp_history',JSON.stringify(h.slice(0,500)));
+ renderHistory();alert('Transaksi dan hasil breakdown berhasil disimpan di HP ini.');
+}
+function renderHistory(){
+ let h=JSON.parse(localStorage.getItem('sp_history')||'[]'),el=document.getElementById('historylist');
+ if(!el)return;
+ el.innerHTML=h.length?h.map((x,i)=>`<div class="panel" style="padding:12px;margin:9px 0;border-radius:12px"><div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start"><div><b>${esc(x.material||'Transaksi')}</b><div class="muted">${esc(x.date||'')}</div><div class="muted">${esc(x.plate||'')} • ${fmt(Number(x.net))} kg bersih</div></div><b>${rp(Number(x.payment))}</b></div><div class="line"><span>Harga efektif aktual/kg</span><b>${rp(Number(x.effective))}</b></div><div class="line"><span>Berat diterima</span><b>${fmt(Number(x.accepted))} kg</b></div><div class="line"><span>Kesimpulan breakdown</span><b>${esc(x.breakdown?.conclusion||'Belum tersedia')}</b></div><button class="btn secondary" style="margin-top:8px" onclick="deleteHistoryItem('${esc(x.id||String(i))}')">Hapus transaksi ini</button></div>`).join(''):'Belum ada transaksi tersimpan.';
+}
+function deleteHistoryItem(id){
+ if(!confirm('Hapus transaksi ini dari riwayat?'))return;
+ let h=JSON.parse(localStorage.getItem('sp_history')||'[]');
+ let idx=h.findIndex((x,i)=>(x.id||String(i))===id);
+ if(idx>=0)h.splice(idx,1);
+ localStorage.setItem('sp_history',JSON.stringify(h));renderHistory();
+}
+function clearHistory(){if(confirm('Hapus seluruh riwayat transaksi di HP ini? Tindakan ini tidak dapat dibatalkan.')){localStorage.removeItem('sp_history');renderHistory()}}
+function exportDatabase(){
+ const data={app:'Simulasi Potongan',backupVersion:2,exportedAt:new Date().toISOString(),storage:{}};
+ for(let i=0;i<localStorage.length;i++){
+  const key=localStorage.key(i);
+  if(key&&key.startsWith('sp_'))data.storage[key]=localStorage.getItem(key);
+ }
+ data.storage.sp_vehicles=JSON.stringify(vehicles);
+ data.storage.sp_prices=JSON.stringify(prices);
+ data.storage.sp_market_prices=JSON.stringify(marketPrices);
+ data.storage.sp_history=localStorage.getItem('sp_history')||'[]';
+ data.storage.sp_operating_costs=localStorage.getItem('sp_operating_costs')||JSON.stringify({ship:val('ship'),fuel:val('fuel'),staff:val('staff')});
+ const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
+ const url=URL.createObjectURL(blob),a=document.createElement('a');
+ a.href=url;a.download='Simulasi-Potongan-Backup-'+new Date().toISOString().slice(0,10)+'.json';
+ document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+async function restoreDatabase(event){
+ const file=event.target.files?.[0];if(!file)return;
+ try{
+  const raw=JSON.parse(await file.text());
+  if(raw.app!=='Simulasi Potongan'||!raw.storage||typeof raw.storage!=='object'||Array.isArray(raw.storage))throw new Error('Format file bukan backup Simulasi Potongan.');
+  const s=raw.storage;
+  const readArray=(key)=>{let v=s[key];if(typeof v==='string')v=JSON.parse(v);if(!Array.isArray(v))throw new Error('Data '+key+' tidak valid.');return v};
+  const parsedVehicles=readArray('sp_vehicles');
+  const parsedHistory=readArray('sp_history');
+  const readObject=(key)=>{let v=s[key];if(typeof v==='string')v=JSON.parse(v);if(!v||typeof v!=='object'||Array.isArray(v))throw new Error('Data '+key+' tidak valid.');return v};
+  const parsedPrices=readObject('sp_prices'),parsedMarket=readObject('sp_market_prices');
+  if(parsedVehicles.some(v=>!v||typeof v!=='object'||!String(v.plate||'').trim()||!String(v.type||'').trim()))throw new Error('Ada data kendaraan tanpa plat atau jenis bahan.');
+  if(parsedHistory.some(x=>!x||typeof x!=='object'))throw new Error('Ada data riwayat yang tidak valid.');
+  const currentVehicles=JSON.parse(localStorage.getItem('sp_vehicles')||'[]');
+  const currentHistory=JSON.parse(localStorage.getItem('sp_history')||'[]');
+  const plateKey=v=>String(v.plate||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
+  const backupPlates=new Set(parsedVehicles.map(plateKey));
+  const currentPlates=new Set(currentVehicles.map(plateKey));
+  const missing=[...currentPlates].filter(x=>x&&!backupPlates.has(x));
+  if(parsedVehicles.length<currentVehicles.length||missing.length){
+   const proceed=confirm(`PERINGATAN: Backup lebih sedikit dari data kendaraan di HP ini.\nData sekarang: ${currentVehicles.length} baris / ${currentPlates.size} plat unik.\nBackup: ${parsedVehicles.length} baris / ${backupPlates.size} plat unik.\nPlat yang tidak ditemukan di backup: ${missing.length}.\nRestore berisiko menghilangkan data. Batalkan untuk menjaga data sekarang. Tetap lanjut?`);
+   if(!proceed)return;
+  }
+  if(parsedHistory.length===0&&currentHistory.length>0){
+   if(!confirm('PERINGATAN: Backup tidak memiliki riwayat transaksi, sedangkan HP ini memiliki '+currentHistory.length+' transaksi. Restore akan menghapus riwayat tersebut. Tetap lanjut?'))return;
+  }
+  if(!confirm(`Restore akan mengganti database dengan backup tanggal ${raw.exportedAt||'tidak diketahui'}.\nKendaraan: ${parsedVehicles.length} baris.\nRiwayat: ${parsedHistory.length} transaksi.\nLanjutkan?`))return;
+  // Buat salinan darurat database saat ini sebelum perubahan.
+  const safety={app:'Simulasi Potongan',backupVersion:3,exportedAt:new Date().toISOString(),reason:'Auto safety backup before restore',storage:{}};
+  for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith('sp_'))safety.storage[k]=localStorage.getItem(k)}
+  safety.storage.sp_vehicles=JSON.stringify(currentVehicles);safety.storage.sp_history=JSON.stringify(currentHistory);
+  const safeBlob=new Blob([JSON.stringify(safety,null,2)],{type:'application/json'});
+  const safeUrl=URL.createObjectURL(safeBlob),safeA=document.createElement('a');safeA.href=safeUrl;safeA.download='Simulasi-Potongan-Safety-Before-Restore-'+new Date().toISOString().replace(/[:.]/g,'-')+'.json';document.body.appendChild(safeA);safeA.click();safeA.remove();setTimeout(()=>URL.revokeObjectURL(safeUrl),3000);
+  const newStorage={};for(const [k,v] of Object.entries(s)){if(k.startsWith('sp_')&&typeof v==='string')newStorage[k]=v}
+  newStorage.sp_vehicles=JSON.stringify(parsedVehicles);newStorage.sp_prices=JSON.stringify(parsedPrices);newStorage.sp_market_prices=JSON.stringify(parsedMarket);newStorage.sp_history=JSON.stringify(parsedHistory);
+  for(let i=localStorage.length-1;i>=0;i--){const k=localStorage.key(i);if(k&&k.startsWith('sp_'))localStorage.removeItem(k)}
+  for(const [k,v] of Object.entries(newStorage))localStorage.setItem(k,v);
+  alert('Restore berhasil. Salinan pengaman database lama juga diunduh. Aplikasi akan dimuat ulang.');location.reload();
+ }catch(err){alert('Restore gagal: '+err.message)}finally{event.target.value=''}
+}
+function resetCalculator(){
+ if(!confirm('Reset seluruh input Kalkulator ke kondisi awal?'))return;
+ document.getElementById('gross').value='';document.getElementById('tare').value='';document.getElementById('bales').value='';
+ document.getElementById('material').value='OCC Press (Kontrak)';document.getElementById('plateLookup').value='';
+ document.getElementById('method').value='pct';document.getElementById('deduct').value='';
+ document.getElementById('deductLabel').textContent='Nilai potongan (%)';last={};
+ ['net','price','std','accepted','cutkg','cutbale','cutpct','cutrp','payment','effective'].forEach(id=>document.getElementById(id).textContent='—');
+ document.getElementById('status').textContent='Input telah direset';document.getElementById('boccInput').value='';document.getElementById('bmixInput').value='';renderPlateOptions();breakdown();
+}
+function resetBreakdown(){
+ if(!confirm('Reset input komposisi dan biaya operasional breakdown?'))return;
+ document.getElementById('breakdownMode').value='kg';window._previousBreakdownMode='kg';
+ document.getElementById('boccInput').value='';document.getElementById('bmixInput').value='';
+ document.getElementById('ship').value='';document.getElementById('fuel').value='';document.getElementById('staff').value='';
+ saveOperatingCosts();breakdown();
+}
+function resetGenerator(kind){
+ if(!confirm('Reset pengaturan dan hasil Generator '+kind.toUpperCase()+'?'))return;
+ const defaults=kind==='occ'?{Target:'',Max:40,Min:11,Var:4}:{Target:'',Max:100,Min:30,Var:3};
+ for(const [k,v] of Object.entries(defaults))document.getElementById(kind+k).value=v;
+ generatorLast[kind]=null;
+ document.getElementById(kind+'Points').innerHTML='';
+ ['Sum','Avg','Result'].forEach(k=>document.getElementById(kind+k).textContent='—');
+ const st=document.getElementById(kind+'GenStatus');st.textContent='Pengaturan direset • tekan Generate untuk membuat titik baru';st.style.background='';st.style.color='';
+}
+function exportDatabase(){
+ const hist=JSON.parse(localStorage.getItem('sp_history')||'[]');
+ const headers=['Nomor','Tanggal','Plat nomor','Jenis Bahan','Berat kotor (kg)','Berat kosong (kg)','Berat bersih (kg)','Jumlah ball','Standard berat/ball (kg)','Berat diterima (kg)','Berat potongan (kg)','Potongan/ball (kg)','Presentase potongan (%)'];
+ const escXml=v=>String(v??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&apos;');
+ const rows=hist.map((x,i)=>{
+  const plate=String(x.plate||'').split(' • ')[0].trim();
+  const d=x.savedAt?new Date(x.savedAt):(x.date?new Date(x.date):null);
+  const validDate=d&&!Number.isNaN(d.getTime());
+  const vals=[i+1,validDate?d.toISOString().slice(0,10):String(x.date||''),plate,x.material||'',Number(x.gross)||0,Number(x.tare)||0,Number(x.net)||0,Number(x.bales)||0,Number(x.std)||0,Number(x.accepted)||0,Number(x.cut)||0,(Number(x.bales)>0?Number(x.cut||0)/Number(x.bales):0),Number(x.pct||0)/100];
+  return vals;
+ });
+ const widths=headers.map((h,j)=>{
+  let max=String(h).length;
+  rows.forEach(r=>{max=Math.max(max,String(j===12?(Number(r[j])*100).toFixed(2)+'%':r[j]).length)});
+  return Math.min(34,Math.max([8,13,14,22,16,16,16,12,22,20,20,19,21][j],max+2));
+ });
+ const cell=(v,style='Text')=>{
+  if(typeof v==='number')return `<Cell ss:StyleID="${style}"><Data ss:Type="Number">${Number.isFinite(v)?v:0}</Data></Cell>`;
+  return `<Cell ss:StyleID="${style}"><Data ss:Type="String">${escXml(v)}</Data></Cell>`;
+ };
+ const headerRow='<Row ss:Height="32">'+headers.map(h=>cell(h,'Header')).join('')+'</Row>';
+ const bodyRows=rows.map(r=>'<Row>'+r.map((v,j)=>cell(v,j===0?'Center':j===1||j===2||j===3?'Text':j===7?'Integer':j===12?'Percent':'Number')).join('')+'</Row>').join('');
+ const cols=widths.map(w=>`<Column ss:AutoFitWidth="1" ss:Width="${w*7}"/>`).join('');
+ const xml=`<?xml version="1.0"?><?mso-application progid="Excel.Sheet"?><Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet" xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet"><DocumentProperties xmlns="urn:schemas-microsoft-com:office:office"><Title>Laporan Kalkulator Simulasi Potongan</Title><Author>Simulasi Potongan</Author></DocumentProperties><Styles><Style ss:ID="Default" ss:Name="Normal"><Alignment ss:Vertical="Center"/><Font ss:FontName="Calibri" ss:Size="10"/><Interior ss:Color="#FFFFFF" ss:Pattern="Solid"/></Style><Style ss:ID="Header"><Alignment ss:Horizontal="Center" ss:Vertical="Center" ss:WrapText="1"/><Font ss:FontName="Calibri" ss:Size="10" ss:Bold="1" ss:Color="#FFFFFF"/><Interior ss:Color="#14533F" ss:Pattern="Solid"/><Borders><Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#789889"/></Borders></Style><Style ss:ID="Text"><Alignment ss:Vertical="Center"/><NumberFormat ss:Format="@"/></Style><Style ss:ID="Center"><Alignment ss:Horizontal="Center" ss:Vertical="Center"/><NumberFormat ss:Format="0"/></Style><Style ss:ID="Number"><Alignment ss:Horizontal="Right" ss:Vertical="Center"/><NumberFormat ss:Format="#,##0.00"/></Style><Style ss:ID="Integer"><Alignment ss:Horizontal="Right" ss:Vertical="Center"/><NumberFormat ss:Format="0"/></Style><Style ss:ID="Percent"><Alignment ss:Horizontal="Right" ss:Vertical="Center"/><NumberFormat ss:Format="0.00%"/></Style></Styles><Worksheet ss:Name="Laporan Kalkulator"><Table ss:ExpandedColumnCount="13" ss:ExpandedRowCount="${rows.length+1}" x:FullColumns="1" x:FullRows="1">${cols}${headerRow}${bodyRows}</Table><WorksheetOptions xmlns="urn:schemas-microsoft-com:office:excel"><FreezePanes/><FrozenNoSplit/><SplitHorizontal>1</SplitHorizontal><TopRowBottomPane>1</TopRowBottomPane><ActivePane>2</ActivePane><Panes><Pane><Number>2</Number><ActiveRow>1</ActiveRow><ActiveCol>0</ActiveCol></Pane></Panes><PageSetup><Layout x:Orientation="Landscape"/></PageSetup><Print><FitWidth>1</FitWidth><FitHeight>0</FitHeight></Print></WorksheetOptions></Worksheet></Workbook>`;
+ const blob=new Blob([xml],{type:'application/vnd.ms-excel;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');
+ a.href=url;a.download='Laporan-Kalkulator-Simulasi-Potongan-'+new Date().toISOString().slice(0,10)+'.xls';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);
+}
+
+function exportRawBackup(){
+ try{
+  // Sinkronkan seluruh data aktif ke penyimpanan sebelum membuat snapshot.
+  localStorage.setItem('sp_vehicles',JSON.stringify(vehicles));
+  localStorage.setItem('sp_prices',JSON.stringify(prices));
+  localStorage.setItem('sp_market_prices',JSON.stringify(marketPrices));
+  const historyRaw=localStorage.getItem('sp_history');
+  const history=historyRaw?JSON.parse(historyRaw):[];
+  if(!Array.isArray(history))throw new Error('Data riwayat di HP tidak valid; backup dibatalkan agar file tidak kosong/rusak.');
+  const vehicleSnapshot=JSON.parse(localStorage.getItem('sp_vehicles')||'[]');
+  const data={app:'Simulasi Potongan',backupVersion:3,exportedAt:new Date().toISOString(),summary:{vehicleRows:vehicleSnapshot.length,uniquePlates:new Set(vehicleSnapshot.map(v=>String(v.plate||'').toUpperCase().replace(/[^A-Z0-9]/g,''))).size,historyCount:history.length,priceCategories:Object.keys(prices).length,marketPriceCategories:Object.keys(marketPrices).length},storage:{}};
+  for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith('sp_'))data.storage[k]=localStorage.getItem(k)}
+  // Pastikan field utama ada dan berupa JSON valid di dalam backup.
+  data.storage.sp_vehicles=JSON.stringify(vehicleSnapshot);
+  data.storage.sp_prices=JSON.stringify(prices);
+  data.storage.sp_market_prices=JSON.stringify(marketPrices);
+  data.storage.sp_history=JSON.stringify(history);
+  const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');
+  a.href=url;a.download='Backup-Database-Simulasi-Potongan-'+new Date().toISOString().slice(0,10)+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);
+  alert('Backup JSON berhasil dibuat. Kendaraan: '+data.summary.vehicleRows+' baris ('+data.summary.uniquePlates+' plat unik). Riwayat: '+data.summary.historyCount+' transaksi.');
+ }catch(err){alert('Backup gagal: '+err.message)}
+}
+function persistVehicles(){localStorage.setItem('sp_vehicles',JSON.stringify(vehicles));renderVehicles();renderPlateOptions();updateVehicleCountLabels()}
+function renderVehicles(){
+ let el=document.getElementById('vehicleList');
+ let q=(document.getElementById('vehicleSearch')?.value||'').trim().toUpperCase().replace(/[^A-Z0-9]/g,'');
+ let typ=document.getElementById('vehicleFilter')?.value||'';
+ let list=vehicles.map((v,i)=>({...v,_i:i})).filter(v=>(!typ||v.type===typ)&&(!q||v.plate.toUpperCase().replace(/[^A-Z0-9]/g,'').includes(q)));
+ let shown=list.slice(0,vehicleDisplayLimit);
+ document.getElementById('importSummary').innerHTML=`Total database: <b>${vehicles.length}</b> baris kendaraan / <b>${uniqueVehiclePlateCount()}</b> plat unik. Referensi Excel: <b>${new Set(excelReferenceSeed.map(normalizedPlate).filter(Boolean)).size}</b> plat unik dalam file sumber. Ditambahkan saat impor pertama: <b>${localStorage.getItem('sp_ref_import_added')||0}</b>.`;
+ el.innerHTML=list.length?`<div class="ref-list-heading"><span>Data kendaraan</span><b>${shown.length} / ${list.length}</b></div>`+shown.map(v=>`<article class="vehicle-entry"><div class="vehicle-info"><b class="vehicle-plate">${esc(v.plate)}</b><div class="vehicle-meta"><span class="vehicle-type">${esc(v.type)}</span><span class="vehicle-dot">•</span><strong>${fmt(Number(v.tare))} kg</strong></div></div><div class="vehicle-actions"><button class="ref-action edit" onclick="editVehicle(${v._i})">Edit</button><button class="ref-action delete" onclick="deleteVehicle(${v._i})">Hapus</button></div></article>`).join(''):'<div class="ref-empty">Tidak ada data yang cocok dengan pencarian atau filter ini.</div>';
+}
+function showMoreVehicles(){vehicleDisplayLimit+=50;renderVehicles();}
+function esc(x){return String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function resetVehicleForm(){document.getElementById('editPlateId').value='';document.getElementById('refPlate').value='';document.getElementById('refType').value='OCC Pabrik';document.getElementById('refTare').value=''}
+function saveVehicle(){let plate=document.getElementById('refPlate').value.trim().toUpperCase(),type=document.getElementById('refType').value,tare=Number(document.getElementById('refTare').value),idx=document.getElementById('editPlateId').value;if(!plate||!(tare>0)){alert('Isi nomor plat dan berat tara lebih dari 0.');return}let duplicate=vehicles.findIndex((v,i)=>v.plate===plate&&String(i)!==idx);if(duplicate>=0){alert('Nomor plat sudah ada. Gunakan tombol Edit pada data tersebut.');return}let item={plate,type,tare};if(idx==='')vehicles.push(item);else vehicles[Number(idx)]=item;persistVehicles();resetVehicleForm();alert('Data kendaraan tersimpan di HP ini.')}
+function editVehicle(i){let v=vehicles[i];document.getElementById('editPlateId').value=i;document.getElementById('refPlate').value=v.plate;document.getElementById('refType').value=v.type;document.getElementById('refTare').value=v.tare;window.scrollTo(0,0)}
+function deleteVehicle(i){if(confirm('Hapus data plat '+vehicles[i].plate+'?')){vehicles.splice(i,1);persistVehicles()}}
+function refTypeForMaterial(material){if(material==='OCC Press (Kontrak)')return 'OCC Press';if(material==='OCC Luar Pulau (Kontrak)')return 'OCC Luar Pulau';return material}
+function renderPlateOptions(){let sel=document.getElementById('plateLookup');if(!sel)return;let keep=sel.value,material=document.getElementById('material')?.value||'',refType=refTypeForMaterial(material);let list=vehicles.map((v,i)=>({...v,_i:i})).filter(v=>v.type===refType);sel.innerHTML='<option value="">-- Pilih nomor plat --</option>'+list.map(v=>`<option value="${v._i}">${esc(v.plate)}</option>`).join('');if(keep&&list.some(v=>String(v._i)===keep))sel.value=keep;else sel.value='';syncCustomSelect(sel)}
+function usePlate(){let i=document.getElementById('plateLookup').value;if(i==='')return;let v=vehicles[Number(i)];if(!v)return;document.getElementById('tare').value=v.tare;calculate()}
+function materialChanged(){document.getElementById('plateLookup').value='';renderPlateOptions();syncAllCustomSelects();calculate()}
+function renderPrices(){document.getElementById('masterlist').innerHTML=Object.entries(prices).map(([k,v])=>`<div class="line" style="align-items:center"><span>${esc(k)}</span><span style="display:flex;align-items:center;gap:5px"><input aria-label="Harga ${esc(k)}" type="number" min="0" value="${Number(v)}" style="width:105px;padding:8px;border:1px solid #ccd9d0;border-radius:8px" id="price_${Object.keys(prices).indexOf(k)}"><button class="btn secondary" style="width:auto;margin:0;padding:8px" onclick="savePrice('${esc(k)}',${Object.keys(prices).indexOf(k)})">Simpan</button></span></div>`).join('')}
+function renderMarketPrices(){let el=document.getElementById('marketlist');if(!el)return;el.innerHTML=Object.entries(marketPrices).map(([k,v],i)=>`<div class="line" style="align-items:center"><span>${esc(k)}</span><span style="display:flex;align-items:center;gap:5px"><input aria-label="Harga pasar ${esc(k)}" type="number" min="0" value="${Number(v)}" style="width:105px;padding:8px;border:1px solid #ccd9d0;border-radius:8px" id="market_${i}"><button class="btn secondary" style="width:auto;margin:0;padding:8px" onclick="saveMarketPrice('${esc(k)}',${i})">Simpan</button></span></div>`).join('')}
+function saveMarketPrice(k,i){let n=Number(document.getElementById('market_'+i).value);if(!(n>0)){alert('Harga pasar harus lebih dari 0.');return}marketPrices[k]=n;localStorage.setItem('sp_market_prices',JSON.stringify(marketPrices));renderMarketPrices();alert('Harga pasar '+k+' diperbarui.')}
+function savePrice(k,i){let n=Number(document.getElementById('price_'+i).value);if(!(n>0)){alert('Harga harus lebih dari 0.');return}prices[k]=n;localStorage.setItem('sp_prices',JSON.stringify(prices));renderPrices();calculate();breakdown();alert('Harga '+k+' diperbarui.')}
+function resetPrices(){if(confirm('Kembalikan semua harga ke nilai awal aplikasi?')){prices={...defaultPrices};localStorage.setItem('sp_prices',JSON.stringify(prices));renderPrices();calculate()}}
+// Export Excel diganti dengan laporan ringkasan di fungsi exportDatabase yang didefinisikan di bawah.
+renderPrices();renderMarketPrices();renderVehicles();renderPlateOptions();updateVehicleCountLabels();loadOperatingCosts();calculate();breakdown();setupCustomSelects();
+
+let generatorLast={occ:null,mix:null};
+function rndInt(a,b){return Math.floor(Math.random()*(b-a+1))+a}
+function buildTenCore(total,lo,hi){
+ // Bangun 10 bilangan bulat dengan jumlah tepat sesuai target.
+ // Mulai dari nilai minimum, lalu bagikan sisa secara acak tanpa melewati batas.
+ if(!Number.isInteger(total)||lo>hi||total<lo*10||total>hi*10) return null;
+ const vals=Array(10).fill(lo);
+ let remaining=total-lo*10;
+ let guard=0;
+ while(remaining>0 && guard<100000){
+   guard++;
+   const eligible=[];
+   for(let i=0;i<10;i++) if(vals[i]<hi) eligible.push(i);
+   if(!eligible.length) return null;
+   const idx=eligible[rndInt(0,eligible.length-1)];
+   vals[idx]++;
+   remaining--;
+ }
+ if(remaining!==0) return null;
+ // Acak urutan agar pola titik tidak terlihat berurutan.
+ for(let i=vals.length-1;i>0;i--){const j=rndInt(0,i);[vals[i],vals[j]]=[vals[j],vals[i]];}
+ return vals;
+}
+function generatePoints(kind){
+ const isO=kind==='occ', cap=isO?'occ':'mix';
+ const targetRaw=document.getElementById(cap+'Target').value.trim();
+ const target=Number(targetRaw);
+ const max=Number(document.getElementById(cap+'Max').value);
+ const min=Number(document.getElementById(cap+'Min').value);
+ const variation=Number(document.getElementById(cap+'Var').value);
+ const status=document.getElementById(cap+'GenStatus');
+ if(targetRaw===''||!Number.isFinite(target)||!Number.isFinite(max)||!Number.isFinite(min)||!Number.isFinite(variation)||variation<0||min<0||max<min){
+   status.textContent=targetRaw===''?'Masukkan target hasil terlebih dahulu.':'Pengaturan tidak valid. Periksa target, minimum, maksimum, dan variasi.';
+   document.getElementById(cap+'Points').innerHTML='';
+   generatorLast[kind]=null;
+   ['Sum','Avg','Result'].forEach(k=>document.getElementById(cap+k).textContent='—');
+   return;
+ }
+ // Rumus target persis mengikuti workbook: OCC mean = target+12; MIX mean = 2*(target+15).
+ const desiredMean=isO?target+12:2*(target+15);
+ const total=Math.round(desiredMean*10);
+ const lo=Math.max(min,Math.ceil(desiredMean-variation));
+ const hi=Math.min(max,Math.floor(desiredMean+variation));
+ const core=buildTenCore(total,lo,hi);
+ if(!core){status.textContent=`Target tidak dapat dicapai dengan batas titik ${min}–${max} dan variasi ±${variation}. Sesuaikan pengaturan.`;document.getElementById(cap+'Points').innerHTML='';return}
+ const cmin=Math.min(...core),cmax=Math.max(...core);
+ if(cmin-1<min||cmax+1>max){status.textContent='Tidak tersedia rentang untuk membuat 4 titik ekstrem sesuai batas minimum/maksimum. Sesuaikan batas.';document.getElementById(cap+'Points').innerHTML='';return}
+ const low1=rndInt(min,cmin-1),low2=rndInt(min,cmin-1);
+ const high1=rndInt(cmax+1,Math.min(max,cmax+2)),high2=rndInt(cmax+1,Math.min(max,cmax+2));
+ const points=[...core,low1,low2,high1,high2];
+ const sum=core.reduce((a,b)=>a+b,0),avg=sum/10,result=isO?avg-12:sum/20-15;
+ generatorLast[kind]={points,core,sum,avg,result,target};
+ document.getElementById(cap+'Points').innerHTML=points.map((v,i)=>`<div class="point ${i>=10?'extreme':''}"><span>Titik ${i+1} ${i>=10?'<small>DIABAIKAN</small>':'<small>DIHITUNG</small>'}</span><b>${fmt(v)}</b></div>`).join('');
+ document.getElementById(cap+'Sum').textContent=fmt(sum);
+ document.getElementById(cap+'Avg').textContent=fmt(avg);
+ document.getElementById(cap+'Result').textContent=fmt(result)+' %';
+ status.textContent=`Berhasil • 10 titik inti dihitung • 4 titik ekstrem diabaikan`;
+ status.style.background='#e7f3ec';status.style.color='#28634d';
+}
+function copyGenerator(kind){
+ const x=generatorLast[kind];if(!x){alert('Generate titik terlebih dahulu.');return}
+ const name=kind.toUpperCase();
+ const textOut=`GENERATOR ${name}\n${x.points.map((v,i)=>`Titik ${i+1}: ${v}${i>=10?' (DIABAIKAN)':' (DIHITUNG)'}`).join('\n')}\nJumlah 10 titik: ${x.sum}\nRata-rata 10 titik: ${x.avg}\nHasil: ${x.result}`;
+ if(navigator.clipboard?.writeText)navigator.clipboard.writeText(textOut).then(()=>alert('Hasil disalin.')).catch(()=>prompt('Salin hasil berikut:',textOut));else prompt('Salin hasil berikut:',textOut);
+}
+
+function toggleBottomNav(show){
+ const nav=document.querySelector('.nav');const toggle=document.getElementById('navToggle');if(!nav||!toggle)return;
+ const open=show===undefined?nav.classList.contains('nav-collapsed'):!!show;
+ nav.classList.toggle('nav-collapsed',!open);nav.classList.toggle('nav-expanded',open);
+ toggle.setAttribute('aria-expanded',String(open));toggle.setAttribute('aria-label',open?'Navigasi ditampilkan':'Tampilkan navigasi bawah');
+}
+(function setupNavSwipe(){
+ let startY=0,startX=0;
+ document.addEventListener('touchstart',e=>{if(!e.touches||!e.touches[0])return;startY=e.touches[0].clientY;startX=e.touches[0].clientX;},{passive:true});
+ document.addEventListener('touchend',e=>{if(!e.changedTouches||!e.changedTouches[0])return;const t=e.changedTouches[0],dy=startY-t.clientY,dx=Math.abs(startX-t.clientX);if(dx>70)return;
+  if(dy>45 && startY>window.innerHeight-110)toggleBottomNav(true);
+  else if(dy < -55 && startY>window.innerHeight-150)toggleBottomNav(false);
+ },{passive:true});
+})();
+
+document.addEventListener('DOMContentLoaded',()=>{
+ document.querySelectorAll('.tile').forEach((el,i)=>{
+  el.addEventListener('click',()=>{const ids=['calc','breakdown','occ','mix','refs','history'];go(ids[i]);});
+ });
+ document.querySelectorAll('.nav button[data-page]').forEach(btn=>btn.addEventListener('click',()=>go(btn.dataset.page)));
+ const nav=document.querySelector('.nav');if(nav){nav.style.display='flex';nav.style.visibility='visible';}
+});
+
+// Notifikasi aplikasi memakai dialog emerald 3D, bukan popup "Halaman ini menyatakan" dari browser.
+(function(){
+ const nativeAlert=window.alert.bind(window);
+ window.alert=function(message){
+  const layer=document.getElementById('appAlert');
+  if(!layer){nativeAlert(message);return;}
+  const msg=String(message??'');
+  const success=/berhasil|tersimpan|disalin|selesai|diperbarui/i.test(msg);
+  document.getElementById('appAlertTitle').textContent=success?'Berhasil':'Informasi';
+  document.getElementById('appAlertMark').textContent=success?'✓':'i';
+  document.getElementById('appAlertMessage').textContent=msg;
+  layer.classList.add('show');
+  document.body.style.overflow='hidden';
+  setTimeout(()=>document.querySelector('#appAlert .app-alert-ok')?.focus(),40);
+ };
+ window.closeAppAlert=function(){
+  document.getElementById('appAlert')?.classList.remove('show');
+  document.body.style.overflow='';
+ };
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.getElementById('appAlert')?.classList.contains('show'))closeAppAlert();});
+})();
+</script></body></html>
